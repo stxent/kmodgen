@@ -5,11 +5,11 @@ cmake_minimum_required(VERSION 3.12)
 project(kmodgen NONE)
 
 # Build options
-set(CONFIG_FILE "" CACHE STRING "Path to a silkscreen configuration file.")
-set(DESC_DIR "${PROJECT_SOURCE_DIR}/descriptions" CACHE STRING "Path to the description directory.")
+set(CONFIG_FILE "" CACHE STRING "Path to a custom configuration file.")
+set(DESC_DIR "${PROJECT_SOURCE_DIR}/descriptions" CACHE STRING "Path to a description directory.")
 option(USE_SEXPRESSION "Use S-Expression format for footprints." ON)
 option(USE_SEXPRESSION_OLD "Use old S-Expression format for footprints." OFF)
-option(USE_X3D "Use X3D format for package models." OFF)
+option(USE_X3D "Use X3D format for 3D models." OFF)
 
 find_package(Python3 COMPONENTS Interpreter)
 if(NOT Python3_FOUND)
