@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 
+
 def list_files(path):
     output = {}
     for root, _, files in os.walk(path):
@@ -20,8 +21,9 @@ def list_files(path):
                 entry_path = os.path.join(root, filename)
                 with open(entry_path, 'rb') as file:
                     entry_data = file.read()
-                entry_data_processed = re.sub('[(]tedit ([0-9a-fA-F]+)[)]', '(tedit FFFFFFFF)',
-                                              entry_data.decode())
+                entry_data_processed = re.sub(
+                    '[(]tedit ([0-9a-fA-F]+)[)]', '(tedit FFFFFFFF)', entry_data.decode()
+                )
                 digest = hashlib.md5()
                 digest.update(entry_data_processed.encode())
                 entry_hash = digest.hexdigest()
@@ -36,6 +38,7 @@ def list_files(path):
                 output[filename] = (entry_path, entry_hash)
     return output
 
+
 def parse_args():
     parser = argparse.ArgumentParser()
 
@@ -48,6 +51,7 @@ def parse_args():
     parser.add_argument(dest='files', nargs='*')
 
     return parser.parse_args()
+
 
 if __name__ == '__main__':
     parsed_options = parse_args()
@@ -63,8 +67,9 @@ if __name__ == '__main__':
             print(f'Hash changed for {key}')
         if key not in dst_list:
             relative_path = os.path.relpath(src_list[key][0], parsed_options.source)
-            update_list.append((src_list[key][0],
-                                os.path.join(parsed_options.destination, relative_path)))
+            update_list.append(
+                (src_list[key][0], os.path.join(parsed_options.destination, relative_path))
+            )
             print(f'New entry {key}')
 
     if parsed_options.apply:

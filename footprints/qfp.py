@@ -12,6 +12,7 @@ import primitives
 
 
 class QFP(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
         super().__init__(name=descriptor['title'], description=QFP.describe(descriptor), spec=spec)
 
@@ -65,8 +66,9 @@ class QFP(exporter.Footprint):
             -(first_pin_offset[0] + self.side_pad_size[0] / 2.0 + self.gap + self.thickness),
             (self.body_size[1] + self.pad_size[1]) / 2.0 + self.margin
         ])
-        silkscreen.append(exporter.Circle(dot_mark_position, self.thickness / 2.0,
-                                          self.thickness, True))
+        silkscreen.append(
+            exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
+        )
 
         # Inner first pin mark
         tri_mark_offset = 1.0
@@ -75,28 +77,44 @@ class QFP(exporter.Footprint):
             np.array([-top_corner[0], top_corner[1]]),
             np.array([-top_corner[0] + tri_mark_offset, top_corner[1]])
         ]
-        silkscreen.append(exporter.Poly(tri_mark_points, self.thickness, True,
-                                        exporter.Layer.SILK_FRONT))
+        silkscreen.append(
+            exporter.Poly(tri_mark_points, self.thickness, True, exporter.Layer.SILK_FRONT)
+        )
 
         # Horizontal pads
         y_offset = (self.body_size[1] + self.pad_size[1]) / 2.0 + self.margin
         pad = lambda x: self.pad(x, self.count[0], False)
         for i in range(self.count[0]):
             x_offset = self.spacing(i, self.count[0]) - first_pin_offset[0]
-            pads.append(exporter.SmdPad(str(1 + i), pad(i),
-                                        np.array([x_offset, y_offset])))
-            pads.append(exporter.SmdPad(str(1 + i + self.count[0] + self.count[1]), pad(i),
-                                        np.array([-x_offset, -y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + i), pad(i),
+                    np.array([x_offset, y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + i + self.count[0] + self.count[1]), pad(i),
+                    np.array([-x_offset, -y_offset])
+                )
+            )
 
         # Vertical pads
         x_offset = (self.body_size[0] + self.pad_size[1]) / 2.0 + self.margin
         pad = lambda x: self.pad(x, self.count[1], True)
         for j in range(self.count[1]):
             y_offset = self.spacing(j, self.count[1]) - first_pin_offset[1]
-            pads.append(exporter.SmdPad(str(1 + j + self.count[0]), pad(j),
-                                        np.array([x_offset, -y_offset])))
-            pads.append(exporter.SmdPad(str(1 + j + 2 * self.count[0] + self.count[1]), pad(j),
-                                        np.array([-x_offset, y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + j + self.count[0]), pad(j), np.array([x_offset, -y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + j + 2 * self.count[0] + self.count[1]), pad(j),
+                    np.array([-x_offset, y_offset])
+                )
+            )
 
         pads.sort(key=lambda x: int(x.text))
         return silkscreen + pads
@@ -111,7 +129,8 @@ class QFP(exporter.Footprint):
         height_str = primitives.round2f(descriptor['body']['size'][2])
         pitch_str = primitives.round2f(descriptor['pins']['pitch'])
         return '{:d} leads, body {:s}x{:s}x{:s} mm, pitch {:s} mm'.format(
-            pin_count, size_str[0], size_str[1], height_str, pitch_str)
+            pin_count, size_str[0], size_str[1], height_str, pitch_str
+        )
 
 
 types = [QFP]

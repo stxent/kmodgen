@@ -6,12 +6,10 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import json
-import math
 
 import mod
 from packages import chip
 from packages import crystals
-from packages import inductors
 from packages import qfn
 from packages import qfp
 from packages import smd
@@ -19,10 +17,12 @@ from packages import sop
 from wrlconv import model
 from wrlconv import x3d_export
 
+
 def compare_models(source_file, destination_data):
     with open('tests/' + source_file, 'rb') as source:
         source_data = source.read().decode('utf-8')
     return source_data == destination_data
+
 
 def serialize_models(models, path, name):
     full_path = path / name
@@ -30,6 +30,7 @@ def serialize_models(models, path, name):
     with open(full_path, 'rb') as file:
         data = file.read().decode('utf-8')
     return data
+
 
 def verify_models(meshes, destination_path, source_name):
     serialized = serialize_models(meshes, destination_path, source_name)

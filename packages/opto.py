@@ -9,6 +9,7 @@ from packages import generic
 
 
 class OptoPLCC(generic.GenericModelFilter):
+
     def __init__(self):
         super().__init__(OptoPLCC.PIVOT_BOUNDING_BOX_CENTER)
 

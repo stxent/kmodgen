@@ -6,10 +6,10 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import math
+
 import numpy as np
 
 import primitives
-from wrlconv import geometry
 from wrlconv import model
 
 
@@ -38,19 +38,19 @@ class QFP:
         y_offset = size[1] / 2.0 + offset
         for i in range(count[0]):
             x_offset = pitch * (i - (count[0] - 1) / 2.0)
-            pins.append(make_pin(x_offset, y_offset, math.pi,
-                i + 1))
-            pins.append(make_pin(-x_offset, -y_offset, 0.0,
-                i + 1 + count[0] + count[1]))
+            pins.append(make_pin(x_offset, y_offset, math.pi, i + 1))
+            pins.append(make_pin(-x_offset, -y_offset, 0.0, i + 1 + count[0] + count[1]))
 
         # Vertical pins
         x_offset = size[0] / 2.0 + offset
         for i in range(count[1]):
             y_offset = pitch * (i - (count[1] - 1) / 2.0)
-            pins.append(make_pin(x_offset, -y_offset, math.pi / 2.0,
-                i + 1 + count[0]))
-            pins.append(make_pin(-x_offset, y_offset, -math.pi / 2.0,
-                i + 1 + count[0] * 2 + count[1]))
+            pins.append(
+                make_pin(x_offset, -y_offset, math.pi / 2.0, i + 1 + count[0])
+            )
+            pins.append(
+                make_pin(-x_offset, y_offset, -math.pi / 2.0, i + 1 + count[0] * 2 + count[1])
+            )
 
         return pins
 

@@ -6,6 +6,7 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import math
+
 import numpy as np
 
 import primitives

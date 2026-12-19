@@ -6,10 +6,12 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import numpy as np
+
 import exporter
 
 
 class Chip(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
         super().__init__(name=descriptor['title'], description=Chip.describe(descriptor), spec=spec)
 
@@ -67,20 +69,29 @@ class Chip(exporter.Footprint):
 
         if not self.mark_arrow:
             if self.mark_vertical:
-                objects.append(exporter.Line(np.array([0.0, vert]),
-                                             np.array([0.0, -vert]), self.thickness))
+                objects.append(
+                    exporter.Line(np.array([0.0, vert]), np.array([0.0, -vert]), self.thickness)
+                )
             else:
-                objects.append(exporter.Line(np.array([horiz, vert]),
-                                             np.array([-horiz, vert]), self.thickness))
-                objects.append(exporter.Line(np.array([horiz, -vert]),
-                                             np.array([-horiz, -vert]), self.thickness))
+                objects.append(
+                    exporter.Line(
+                        np.array([horiz, vert]), np.array([-horiz, vert]), self.thickness
+                    )
+                )
+                objects.append(
+                    exporter.Line(
+                        np.array([horiz, -vert]), np.array([-horiz, -vert]), self.thickness
+                    )
+                )
 
         if not self.mark_arrow and not self.mark_wrap:
             lines = []
-            lines.append(exporter.Line(np.array([horiz, vert]),
-                                       np.array([horiz, -vert]), self.thickness))
-            lines.append(exporter.Line(np.array([-horiz, vert]),
-                                       np.array([-horiz, -vert]), self.thickness))
+            lines.append(
+                exporter.Line(np.array([horiz, vert]), np.array([horiz, -vert]), self.thickness)
+            )
+            lines.append(
+                exporter.Line(np.array([-horiz, vert]), np.array([-horiz, -vert]), self.thickness)
+            )
 
             process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
             for line in lines:
@@ -88,8 +99,11 @@ class Chip(exporter.Footprint):
 
         if self.mark_dot and self.verification:
             dot_mark_offset = center + self.pad_size[0] / 2.0 + self.gap + self.thickness
-            objects.append(exporter.Circle(np.array([-dot_mark_offset, 0.0]),
-                                           self.thickness / 2.0, self.thickness, True))
+            objects.append(
+                exporter.Circle(
+                    np.array([-dot_mark_offset, 0.0]), self.thickness / 2.0, self.thickness, True
+                )
+            )
 
         if self.mark_bar:
             horiz_polar = horiz - self.thickness # Outer border without polarization
@@ -109,15 +123,17 @@ class Chip(exporter.Footprint):
             else:
                 horiz_right, horiz_left = horiz, horiz - vert
 
-            objects.append(exporter.Line((-horiz_right, vert), (-horiz_right, -vert),
-                self.thickness))
+            objects.append(
+                exporter.Line((-horiz_right, vert), (-horiz_right, -vert), self.thickness)
+            )
             points = [(-horiz_left, vert), (-horiz_left, -vert), (-horiz_right, 0)]
             objects.append(exporter.Line(points[1], points[2], self.thickness))
             objects.append(exporter.Line(points[2], points[0], self.thickness))
             if self.filled_arrow:
                 objects.append(exporter.Line(points[0], points[1], self.thickness))
-                objects.append(exporter.Poly(points, self.thickness, True,
-                                             exporter.Layer.SILK_FRONT))
+                objects.append(
+                    exporter.Poly(points, self.thickness, True, exporter.Layer.SILK_FRONT)
+                )
 
         objects.extend(pads)
         return objects
@@ -171,6 +187,7 @@ class Chip(exporter.Footprint):
 
 
 class ChipArray(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
         super().__init__(name=descriptor['title'], description=Chip.describe(descriptor), spec=spec)
 
@@ -191,10 +208,16 @@ class ChipArray(exporter.Footprint):
         for i in range(columns):
             x_offset = i * self.pitch[0] - first_pin_offset
             y_offset = self.pitch[1] / 2.0
-            pads.append(exporter.SmdPad(str(i + 1), self.pad_size,
-                                        np.array([x_offset, y_offset])))
-            pads.append(exporter.SmdPad(str(self.count - i), self.pad_size,
-                                        np.array([x_offset, -y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(i + 1), self.pad_size, np.array([x_offset, y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(self.count - i), self.pad_size, np.array([x_offset, -y_offset])
+                )
+            )
 
         objects.extend(pads)
         return objects
@@ -205,7 +228,9 @@ class ChipArray(exporter.Footprint):
 
 
 class DPAK(exporter.Footprint):
+
     class PadDesc:
+
         def __init__(self, number, position, pattern, side, descriptor=None):
             if descriptor is None and pattern is None:
                 # Not enough information
@@ -245,10 +270,13 @@ class DPAK(exporter.Footprint):
 
             return cls(None, None, None, 1, descriptor)
 
-
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'], description=DPAK.describe(descriptor),
-                         model=DPAK.assign_model(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'],
+            description=DPAK.describe(descriptor),
+            model=DPAK.assign_model(descriptor),
+            spec=spec
+        )
 
         self.count = descriptor['pins']['count']
         self.pitch = descriptor['pins']['pitch']
@@ -268,14 +296,16 @@ class DPAK(exporter.Footprint):
             position_x = self.calc_pad_position_x(i - 1)
 
             try:
-                self.pads.append(DPAK.PadDesc(key, [position_x, 0.0], pad_pattern, 1,
-                                              descriptor['pads'][key]))
+                self.pads.append(
+                    DPAK.PadDesc(key, [position_x, 0.0], pad_pattern, 1, descriptor['pads'][key])
+                )
             except KeyError:
                 self.pads.append(DPAK.PadDesc(key, [position_x, 0.0], pad_pattern, 1))
 
         try:
-            self.pads.append(DPAK.PadDesc(key, [0.0, 0.0], pad_pattern, -1,
-                                          descriptor['pads']['heatsink']))
+            self.pads.append(
+                DPAK.PadDesc(key, [0.0, 0.0], pad_pattern, -1, descriptor['pads']['heatsink'])
+            )
         except KeyError:
             pass
 
@@ -301,8 +331,10 @@ class DPAK(exporter.Footprint):
         objects.append(exporter.Label(self.name, (0.0, 0.0), self.thickness, self.font))
 
         # Body outline
-        outline = exporter.Rect(self.border_size / 2.0 + self.border_center,
-                                self.border_size / -2.0 + self.border_center, self.thickness)
+        outline = exporter.Rect(
+            self.border_size / 2.0 + self.border_center,
+            self.border_size / -2.0 + self.border_center, self.thickness
+        )
 
         for entry in self.pads:
             pads.append(exporter.SmdPad(entry.name, entry.size, entry.position))
@@ -326,6 +358,7 @@ class DPAK(exporter.Footprint):
 
 
 class MELF(Chip):
+
     def __init__(self, spec, descriptor):
         descriptor['body']['size'] = np.array([
             descriptor['body']['length'],
@@ -335,7 +368,9 @@ class MELF(Chip):
 
 
 class SOT(exporter.Footprint):
+
     class PadDesc:
+
         def __init__(self, number, position, side, pattern, descriptor=None):
             if descriptor is None and pattern is None:
                 # Not enough information
@@ -374,10 +409,13 @@ class SOT(exporter.Footprint):
 
             return cls(None, None, None, None, descriptor)
 
-
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'], description=SOT.describe(descriptor),
-                         model=SOT.assign_model(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'],
+            description=SOT.describe(descriptor),
+            model=SOT.assign_model(descriptor),
+            spec=spec
+        )
 
         self.body_size = np.array(descriptor['body']['size'])
         self.count = descriptor['pins']['count']
@@ -414,8 +452,9 @@ class SOT(exporter.Footprint):
             side = self.calc_pad_side(i - 1)
 
             try:
-                self.pads.append(SOT.PadDesc(i, position, side, pad_pattern,
-                                             descriptor['pads'][key]))
+                self.pads.append(
+                    SOT.PadDesc(i, position, side, pad_pattern, descriptor['pads'][key])
+                )
             except KeyError:
                 self.pads.append(SOT.PadDesc(i, position, side, pad_pattern))
 
@@ -453,9 +492,12 @@ class SOT(exporter.Footprint):
         silkscreen.append(exporter.Label(self.name, (0.0, 0.0), self.thickness, self.font))
 
         # Body outline
-        silkscreen.append(exporter.Rect(self.border_size / 2.0 + self.border_center,
-                                        self.border_size / -2.0 + self.border_center,
-                                        self.thickness))
+        silkscreen.append(
+            exporter.Rect(
+                self.border_size / 2.0 + self.border_center,
+                self.border_size / -2.0 + self.border_center, self.thickness
+            )
+        )
 
         # Outer polarity mark
         if self.mark_dot:
@@ -474,8 +516,11 @@ class SOT(exporter.Footprint):
                     0.0
                 ])
 
-            silkscreen.append(exporter.Circle(first_pad.position + dot_mark_offset,
-                                              self.thickness / 2.0, self.thickness, True))
+            silkscreen.append(
+                exporter.Circle(
+                    first_pad.position + dot_mark_offset, self.thickness / 2.0, self.thickness, True
+                )
+            )
 
         # Inner polarity mark
         if self.mark_tri:
@@ -486,8 +531,9 @@ class SOT(exporter.Footprint):
                 np.array([-top_corner[0], top_corner[1]]),
                 np.array([-top_corner[0] + tri_mark_offset, top_corner[1]])
             ]
-            silkscreen.append(exporter.Poly(points, self.thickness, True,
-                                            exporter.Layer.SILK_FRONT))
+            silkscreen.append(
+                exporter.Poly(points, self.thickness, True, exporter.Layer.SILK_FRONT)
+            )
 
         for entry in self.pads:
             pads.append(exporter.SmdPad(entry.name, entry.size, entry.position))
@@ -507,35 +553,46 @@ class SOT(exporter.Footprint):
 class BentLeadsCapacitor(Chip):
     pass
 
+
 class BentLeadsDiode(Chip):
     pass
+
 
 class CDRH(Chip):
     pass
 
+
 class ChipCapacitor(Chip):
     pass
+
 
 class ChipInductor(Chip):
     pass
 
+
 class ChipLED(Chip):
     pass
+
 
 class ChipOpenDrumInductor(Chip):
     pass
 
+
 class ChipShieldedInductor(Chip):
     pass
+
 
 class ChipResistor(Chip):
     pass
 
+
 class ChipShunt(Chip):
     pass
 
+
 class CrystalMetalCapSMD2(Chip):
     pass
+
 
 class SOD(Chip):
     pass

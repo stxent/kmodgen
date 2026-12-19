@@ -7,6 +7,7 @@
 
 import copy
 import math
+
 import numpy as np
 
 import bezier
@@ -167,7 +168,6 @@ class ChipLED:
         w = r * curves.calc_bezier_weight(angle=math.pi / 2.0)
         wx_cell = x_cell / 3.0
         wy_cell = y_cell / 1.5
-        x_bar = x - x_cell
 
         vertices.extend([
             # Offset 0
@@ -368,9 +368,10 @@ class ChipLED:
             vertices[trace_corner_indices[7]] + np.array([0.0, chamfer, 0.0]),
         ]
 
-        traces = ChipLED.make_traces(x_lead, y, z, len(trace_corners),
-                                     list(range(len(trace_corners))),
-                                     mark_width, arc_resolution)
+        traces = ChipLED.make_traces(
+            x_lead, y, z, len(trace_corners), list(range(len(trace_corners))), mark_width,
+            arc_resolution
+        )
 
         edges = []
         edge_attributes = {}
@@ -417,10 +418,13 @@ class ChipLED:
                 if key not in mark_edge_attributes:
                     mark_edge_attributes[key] = {}
                 mark_edge_attributes[key][bezier.HIDDEN] = not mark
+
         def set_body_edge(key):
             set_edge_affinity(key, True, False, False)
+
         def set_lead_edge(key):
             set_edge_affinity(key, False, True, False)
+
         def set_mark_edge(key):
             set_edge_affinity(key, False, False, True)
 
@@ -676,9 +680,10 @@ class ChipLED:
             vertices[trace_corner_indices[7]] + np.array([0.0, chamfer, 0.0]),
         ]
 
-        traces = ChipLED.make_traces(x_lead, y, z, len(trace_corners),
-                                     list(range(len(trace_corners))),
-                                     mark_width, arc_resolution)
+        traces = ChipLED.make_traces(
+            x_lead, y, z, len(trace_corners), list(range(len(trace_corners))), mark_width,
+            arc_resolution
+        )
 
         edges = []
         edge_attributes = {}
@@ -751,10 +756,13 @@ class ChipLED:
                 if key not in mark_edge_attributes:
                     mark_edge_attributes[key] = {}
                 mark_edge_attributes[key][bezier.HIDDEN] = not mark
+
         def set_body_edge(key):
             set_edge_affinity(key, True, False, False)
+
         def set_lead_edge(key):
             set_edge_affinity(key, False, True, False)
+
         def set_mark_edge(key):
             set_edge_affinity(key, False, False, True)
 
@@ -996,7 +1004,6 @@ class ChipLED:
                 lead_length=lead_length,
                 mark_width=mark_width,
                 chamfer=body_chamfer,
-
                 arc_resolution=resolutions['arc'],
                 edge_resolution=resolutions['edge'],
                 line_resolution=resolutions['line'],
@@ -1008,7 +1015,6 @@ class ChipLED:
                 lead_length=lead_length,
                 mark_width=mark_width,
                 chamfer=body_chamfer,
-
                 arc_resolution=resolutions['arc'],
                 edge_resolution=resolutions['edge'],
                 line_resolution=resolutions['line'],
@@ -1145,8 +1151,9 @@ class ChipResistor:
             points_v = list(np.linspace(0.0, 1.0, resolution[1] + 1))
             resolution_u, resolution_v = resolution[0] + 2, resolution[1]
 
-        return curves.BezierQuad(line0, line1, line2, line3, (resolution_u, resolution_v), inverse,
-                                 (points_u, points_v))
+        return curves.BezierQuad(
+            line0, line1, line2, line3, (resolution_u, resolution_v), inverse, (points_u, points_v)
+        )
 
     @staticmethod
     def make_body_path_face(vertices, normal, offset, scale, resolution, pull):
@@ -1223,9 +1230,10 @@ class ChipResistor:
     def make_resistor_body(body_length, lead_thickness, lead_length, lead_width, lead_height,
                            lead_bridge_length, chamfer, bridge_resolution, slope_resolution,
                            edge_resolution, line_resolution):
-        pin_path = ChipResistor.make_resistor_contact_curve(lead_thickness, lead_length,
-            lead_height, lead_bridge_length, chamfer, bridge_resolution, slope_resolution,
-            edge_resolution, line_resolution)
+        pin_path = ChipResistor.make_resistor_contact_curve(
+            lead_thickness, lead_length, lead_height, lead_bridge_length, chamfer,
+            bridge_resolution, slope_resolution, edge_resolution, line_resolution
+        )
 
         # Remove first segment
         pin_path = pin_path[1:]
@@ -1267,132 +1275,216 @@ class ChipResistor:
 
         # Body edges
 
-        patches.append(ChipResistor.make_body_edge(
-            corner_points[0][0] - corner_shift, corner_points[1][0] + corner_shift,
-            -vdown, -vside, (edge_resolution, line_resolution), False))
-        patches.append(ChipResistor.make_body_edge(
-            corner_points[0][1] - corner_shift, corner_points[1][1] + corner_shift,
-            vdown, -vside, (edge_resolution, line_resolution), True))
-        patches.append(ChipResistor.make_body_edge(
-            corner_points[2][0] + corner_shift, corner_points[3][0] - corner_shift,
-            -vdown, vside, (edge_resolution, line_resolution), False))
-        patches.append(ChipResistor.make_body_edge(
-            corner_points[2][1] + corner_shift, corner_points[3][1] - corner_shift,
-            vdown, vside, (edge_resolution, line_resolution), True))
+        patches.append(
+            ChipResistor.make_body_edge(
+                corner_points[0][0] - corner_shift, corner_points[1][0] + corner_shift, -vdown,
+                -vside, (edge_resolution, line_resolution), False
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_edge(
+                corner_points[0][1] - corner_shift, corner_points[1][1] + corner_shift, vdown,
+                -vside, (edge_resolution, line_resolution), True
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_edge(
+                corner_points[2][0] + corner_shift, corner_points[3][0] - corner_shift, -vdown,
+                vside, (edge_resolution, line_resolution), False
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_edge(
+                corner_points[2][1] + corner_shift, corner_points[3][1] - corner_shift, vdown,
+                vside, (edge_resolution, line_resolution), True
+            )
+        )
 
         # Body corners, side one
 
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[0][0], corner_points[0][0] - corner_shift,
-            -vdown, -vside, edge_resolution, False))
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[0][1], corner_points[0][1] - corner_shift,
-            vdown, -vside, edge_resolution, True))
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[1][0], corner_points[1][0] + corner_shift,
-            -vdown, -vside, edge_resolution, True))
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[1][1], corner_points[1][1] + corner_shift,
-            vdown, -vside, edge_resolution, False))
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[0][0], corner_points[0][0] - corner_shift, -vdown, -vside,
+                edge_resolution, False
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[0][1], corner_points[0][1] - corner_shift, vdown, -vside,
+                edge_resolution, True
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[1][0], corner_points[1][0] + corner_shift, -vdown, -vside,
+                edge_resolution, True
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[1][1], corner_points[1][1] + corner_shift, vdown, -vside,
+                edge_resolution, False
+            )
+        )
 
         # Body corners, side two
 
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[2][0], corner_points[2][0] + corner_shift,
-            -vdown, vside, edge_resolution, False))
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[2][1], corner_points[2][1] + corner_shift,
-            vdown, vside, edge_resolution, True))
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[3][0], corner_points[3][0] - corner_shift,
-            -vdown, vside, edge_resolution, True))
-        patches.append(ChipResistor.make_body_corner(
-            corner_points[3][1], corner_points[3][1] - corner_shift,
-            vdown, vside, edge_resolution, False))
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[2][0], corner_points[2][0] + corner_shift, -vdown, vside,
+                edge_resolution, False
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[2][1], corner_points[2][1] + corner_shift, vdown, vside,
+                edge_resolution, True
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[3][0], corner_points[3][0] - corner_shift, -vdown, vside,
+                edge_resolution, True
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_corner(
+                corner_points[3][1], corner_points[3][1] - corner_shift, vdown, vside,
+                edge_resolution, False
+            )
+        )
 
         # Vertical stripes
 
-        patches.append(ChipResistor.make_body_side(
-            corner_points[0][0], corner_points[0][0] - corner_shift,
-            corner_points[0][1], corner_points[0][1] - corner_shift,
-            vdown, (edge_resolution, line_resolution), False, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[1][0], corner_points[1][0] + corner_shift,
-            corner_points[1][1], corner_points[1][1] + corner_shift,
-            vdown, (edge_resolution, line_resolution), True, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[2][0], corner_points[2][0] + corner_shift,
-            corner_points[2][1], corner_points[2][1] + corner_shift,
-            vdown, (edge_resolution, line_resolution), False, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[3][0], corner_points[3][0] - corner_shift,
-            corner_points[3][1], corner_points[3][1] - corner_shift,
-            vdown, (edge_resolution, line_resolution), True, edge_pull))
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[0][0], corner_points[0][0] - corner_shift, corner_points[0][1],
+                corner_points[0][1] - corner_shift, vdown, (edge_resolution, line_resolution),
+                False, edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[1][0], corner_points[1][0] + corner_shift, corner_points[1][1],
+                corner_points[1][1] + corner_shift, vdown, (edge_resolution, line_resolution), True,
+                edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[2][0], corner_points[2][0] + corner_shift, corner_points[2][1],
+                corner_points[2][1] + corner_shift, vdown, (edge_resolution, line_resolution),
+                False, edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[3][0], corner_points[3][0] - corner_shift, corner_points[3][1],
+                corner_points[3][1] - corner_shift, vdown, (edge_resolution, line_resolution), True,
+                edge_pull
+            )
+        )
 
         # Horizontal stripes
 
-        patches.append(ChipResistor.make_body_side(
-            corner_points[0][0], corner_points[0][0] - corner_shift,
-            corner_points[3][0], corner_points[3][0] - corner_shift,
-            vside, (edge_resolution, line_resolution), True, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[0][1], corner_points[0][1] - corner_shift,
-            corner_points[3][1], corner_points[3][1] - corner_shift,
-            vside, (edge_resolution, line_resolution), False, edge_pull))
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[0][0], corner_points[0][0] - corner_shift, corner_points[3][0],
+                corner_points[3][0] - corner_shift, vside, (edge_resolution, line_resolution), True,
+                edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[0][1], corner_points[0][1] - corner_shift, corner_points[3][1],
+                corner_points[3][1] - corner_shift, vside, (edge_resolution, line_resolution),
+                False, edge_pull
+            )
+        )
 
-        patches.append(ChipResistor.make_body_side(
-            corner_points[1][0], corner_points[1][0] + corner_shift,
-            corner_points[2][0], corner_points[2][0] + corner_shift,
-            vside, (edge_resolution, line_resolution), False, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[1][1], corner_points[1][1] + corner_shift,
-            corner_points[2][1], corner_points[2][1] + corner_shift,
-            vside, (edge_resolution, line_resolution), True, edge_pull))
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[1][0], corner_points[1][0] + corner_shift, corner_points[2][0],
+                corner_points[2][0] + corner_shift, vside, (edge_resolution, line_resolution),
+                False, edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[1][1], corner_points[1][1] + corner_shift, corner_points[2][1],
+                corner_points[2][1] + corner_shift, vside, (edge_resolution, line_resolution), True,
+                edge_pull
+            )
+        )
 
         # Top and bottom planes
 
-        patches.append(ChipResistor.make_body_side(
-            corner_points[0][0] - corner_shift - vside,
-            corner_points[1][0] + corner_shift - vside,
-            corner_points[3][0] - corner_shift + vside,
-            corner_points[2][0] + corner_shift + vside,
-            None, (line_resolution, line_resolution), True, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[0][1] - corner_shift - vside,
-            corner_points[1][1] + corner_shift - vside,
-            corner_points[3][1] - corner_shift + vside,
-            corner_points[2][1] + corner_shift + vside,
-            None, (line_resolution, line_resolution), False, edge_pull))
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[0][0] - corner_shift - vside,
+                corner_points[1][0] + corner_shift - vside,
+                corner_points[3][0] - corner_shift + vside,
+                corner_points[2][0] + corner_shift + vside, None,
+                (line_resolution, line_resolution), True, edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[0][1] - corner_shift - vside,
+                corner_points[1][1] + corner_shift - vside,
+                corner_points[3][1] - corner_shift + vside,
+                corner_points[2][1] + corner_shift + vside, None,
+                (line_resolution, line_resolution), False, edge_pull
+            )
+        )
 
         # Left and right planes
 
-        patches.append(ChipResistor.make_body_side(
-            corner_points[0][0] - corner_shift - vdown,
-            corner_points[1][0] + corner_shift - vdown,
-            corner_points[0][1] - corner_shift + vdown,
-            corner_points[1][1] + corner_shift + vdown,
-            None, (line_resolution, line_resolution), False, edge_pull))
-        patches.append(ChipResistor.make_body_side(
-            corner_points[2][0] + corner_shift - vdown,
-            corner_points[3][0] - corner_shift - vdown,
-            corner_points[2][1] + corner_shift + vdown,
-            corner_points[3][1] - corner_shift + vdown,
-            None, (line_resolution, line_resolution), False, edge_pull))
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[0][0] - corner_shift - vdown,
+                corner_points[1][0] + corner_shift - vdown,
+                corner_points[0][1] - corner_shift + vdown,
+                corner_points[1][1] + corner_shift + vdown, None,
+                (line_resolution, line_resolution), False, edge_pull
+            )
+        )
+        patches.append(
+            ChipResistor.make_body_side(
+                corner_points[2][0] + corner_shift - vdown,
+                corner_points[3][0] - corner_shift - vdown,
+                corner_points[2][1] + corner_shift + vdown,
+                corner_points[3][1] - corner_shift + vdown, None,
+                (line_resolution, line_resolution), False, edge_pull
+            )
+        )
 
         # Fill contact faces
 
-        meshes.append(ChipResistor.make_body_path_face(path_points, -vside,
-            -edge_offset_x - edge_offset_y, np.array([1.0, 1.0, 1.0]),
-            line_resolution, edge_pull))
-        meshes.append(ChipResistor.make_body_path_face(path_points, -vside,
-            edge_offset_x - edge_offset_y, np.array([-1.0, 1.0, 1.0]),
-            line_resolution, edge_pull))
-        meshes.append(ChipResistor.make_body_path_face(path_points, vside,
-            -edge_offset_x + edge_offset_y, np.array([1.0, 1.0, 1.0]),
-            line_resolution, edge_pull))
-        meshes.append(ChipResistor.make_body_path_face(path_points, vside,
-            edge_offset_x + edge_offset_y, np.array([-1.0, 1.0, 1.0]),
-            line_resolution, edge_pull))
+        meshes.append(
+            ChipResistor.make_body_path_face(
+                path_points, -vside, -edge_offset_x - edge_offset_y, np.array([1.0, 1.0, 1.0]),
+                line_resolution, edge_pull
+            )
+        )
+        meshes.append(
+            ChipResistor.make_body_path_face(
+                path_points, -vside, edge_offset_x - edge_offset_y, np.array([-1.0, 1.0, 1.0]),
+                line_resolution, edge_pull
+            )
+        )
+        meshes.append(
+            ChipResistor.make_body_path_face(
+                path_points, vside, -edge_offset_x + edge_offset_y, np.array([1.0, 1.0, 1.0]),
+                line_resolution, edge_pull
+            )
+        )
+        meshes.append(
+            ChipResistor.make_body_path_face(
+                path_points, vside, edge_offset_x + edge_offset_y, np.array([-1.0, 1.0, 1.0]),
+                line_resolution, edge_pull
+            )
+        )
 
         body = meshes[0]
         for mesh in meshes[1:]:
@@ -1411,58 +1503,64 @@ class ChipResistor:
 
         bot_offset, top_offset = lead_thickness, lead_height - lead_thickness
 
-        parts.append(curves.Line(
-            (lead_length, 0.0, bot_offset),
-            (lead_length - chamfer, 0.0, bot_offset),
-            edge_resolution
-        ))
+        parts.append(
+            curves.Line(
+                (lead_length, 0.0, bot_offset), (lead_length - chamfer, 0.0, bot_offset),
+                edge_resolution
+            )
+        )
 
-        parts.append(curves.Line(
-            (lead_length - chamfer, 0.0, bot_offset),
-            (lead_thickness * 2.0, 0.0, bot_offset),
-            line_resolution
-        ))
+        parts.append(
+            curves.Line(
+                (lead_length - chamfer, 0.0, bot_offset), (lead_thickness * 2.0, 0.0, bot_offset),
+                line_resolution
+            )
+        )
 
-        parts.append(curves.Bezier(
-            (lead_thickness * 2.0, 0.0, bot_offset),
-            (-lead_thickness * weight, 0.0, 0.0),
-            (lead_thickness, 0.0, bot_offset + lead_thickness),
-            (0.0, 0.0, -lead_thickness * weight),
-            slope_resolution
-        ))
+        parts.append(
+            curves.Bezier(
+                (lead_thickness * 2.0, 0.0, bot_offset), (-lead_thickness * weight, 0.0, 0.0),
+                (lead_thickness, 0.0, bot_offset + lead_thickness),
+                (0.0, 0.0, -lead_thickness * weight), slope_resolution
+            )
+        )
 
-        parts.append(curves.Line(
-            (lead_thickness, 0.0, bot_offset + lead_thickness),
-            (lead_thickness, 0.0, top_offset - lead_thickness),
-            line_resolution
-        ))
+        parts.append(
+            curves.Line(
+                (lead_thickness, 0.0, bot_offset + lead_thickness),
+                (lead_thickness, 0.0, top_offset - lead_thickness), line_resolution
+            )
+        )
 
-        parts.append(curves.Bezier(
-            (lead_thickness, 0.0, top_offset - lead_thickness),
-            (0.0, 0.0, lead_thickness * weight),
-            (lead_thickness * 2.0, 0.0, top_offset),
-            (-lead_thickness * weight, 0.0, 0.0),
-            slope_resolution
-        ))
+        parts.append(
+            curves.Bezier(
+                (lead_thickness, 0.0, top_offset - lead_thickness),
+                (0.0, 0.0, lead_thickness * weight), (lead_thickness * 2.0, 0.0, top_offset),
+                (-lead_thickness * weight, 0.0, 0.0), slope_resolution
+            )
+        )
 
         if bridge_resolution > 0:
-            parts.append(curves.Line(
-                (lead_thickness * 2.0, 0.0, top_offset),
-                (lead_length, 0.0, top_offset),
-                line_resolution
-            ))
+            parts.append(
+                curves.Line(
+                    (lead_thickness * 2.0, 0.0, top_offset), (lead_length, 0.0, top_offset),
+                    line_resolution
+                )
+            )
 
-            parts.append(curves.Line(
-                (lead_length, 0.0, top_offset),
-                (lead_length + lead_bridge_length, 0.0, top_offset),
-                bridge_resolution
-            ))
+            parts.append(
+                curves.Line(
+                    (lead_length, 0.0, top_offset),
+                    (lead_length + lead_bridge_length, 0.0, top_offset), bridge_resolution
+                )
+            )
         else:
-            parts.append(curves.Line(
-                (lead_thickness * 2.0, 0.0, top_offset),
-                (lead_length + lead_bridge_length, 0.0, top_offset),
-                line_resolution
-            ))
+            parts.append(
+                curves.Line(
+                    (lead_thickness * 2.0, 0.0, top_offset),
+                    (lead_length + lead_bridge_length, 0.0, top_offset), line_resolution
+                )
+            )
 
         return parts
 
@@ -1473,17 +1571,19 @@ class ChipResistor:
                               edge_resolution, line_resolution):
         roundness = chamfer / math.sqrt(2.0)
 
-        pin_path = ChipResistor.make_resistor_contact_curve(lead_thickness, lead_length,
-            lead_height, lead_bridge_length, chamfer, bridge_resolution, slope_resolution,
-            edge_resolution, line_resolution)
+        pin_path = ChipResistor.make_resistor_contact_curve(
+            lead_thickness, lead_length, lead_height, lead_bridge_length, chamfer,
+            bridge_resolution, slope_resolution, edge_resolution, line_resolution
+        )
 
         points = []
         [points.extend(element.tessellate()) for element in pin_path]
         path_points = curves.optimize(points)
 
         pin_shape_size = [lead_thickness, lead_width]
-        pin_shape = primitives.make_rounded_rect_half(pin_shape_size, False, roundness,
-            edge_resolution)
+        pin_shape = primitives.make_rounded_rect_half(
+            pin_shape_size, False, roundness, edge_resolution
+        )
 
         points = []
         [points.extend(element.tessellate()) for element in pin_shape]
@@ -1527,11 +1627,17 @@ class ChipResistor:
                             line_resolution):
         roundness = chamfer / math.sqrt(2.0)
         top_part = primitives.make_chip_lead_cap(
-            size=(glass_length, glass_width, (lead_thickness + roundness) * 2.0), chamfer=chamfer,
-            inversion=False, edge_resolution=edge_resolution, line_resolution=1, axis=2)
+            size=(glass_length, glass_width, (lead_thickness + roundness) * 2.0),
+            chamfer=chamfer,
+            inversion=False,
+            edge_resolution=edge_resolution,
+            line_resolution=1,
+            axis=2
+        )
 
-        bot_part_shape = primitives.make_rounded_rect(size=(glass_length, glass_width),
-            roundness=roundness, segments=edge_resolution)
+        bot_part_shape = primitives.make_rounded_rect(
+            size=(glass_length, glass_width), roundness=roundness, segments=edge_resolution
+        )
         bot_part_shape_points = []
         for element in bot_part_shape:
             bot_part_shape_points.extend(element.tessellate())
@@ -1625,8 +1731,8 @@ class ChipShunt:
 
     def generate(self, materials, resolutions, _, descriptor):
         body_size = primitives.hmils(np.array(descriptor['body']['size']))
-        clearance=primitives.hmils(descriptor['body']['clearance'])
-        thickness=primitives.hmils(descriptor['body']['thickness'])
+        clearance = primitives.hmils(descriptor['body']['clearance'])
+        thickness = primitives.hmils(descriptor['body']['thickness'])
         pin_width = primitives.hmils(descriptor['pins']['width'])
         chamfer_from_size = body_size[2] * 0.05
 
@@ -1726,10 +1832,12 @@ class BentLeadsChip:
             edge_resolution=resolutions['edge'],
             line_resolution=resolutions['line']
         )
-        body_mesh = BentLeadsChip.move_body_strip(body_mesh, body_size, body_chamfer,
-                                                  strip_width)
-        strip_mesh = BentLeadsChip.detach_body_strip(body_mesh, body_size, body_chamfer,
-                                                     strip_width)
+        body_mesh = BentLeadsChip.move_body_strip(
+            body_mesh, body_size, body_chamfer, strip_width
+        )
+        strip_mesh = BentLeadsChip.detach_body_strip(
+            body_mesh, body_size, body_chamfer, strip_width
+        )
 
         if f'{self.material}.Plastic' in materials:
             body_mesh.appearance().material = materials[f'{self.material}.Plastic']
@@ -1789,18 +1897,25 @@ class BentLeadsChip:
 
 
 class BentLeadsCapacitor(BentLeadsChip):
+
     def __init__(self):
         super().__init__('BentLeadsCapacitor', pin_size_added=True)
 
+
 class BentLeadsDiode(BentLeadsChip):
+
     def __init__(self):
         super().__init__('BentLeadsDiode')
 
+
 class ChipCapacitor(ChipBase):
+
     def __init__(self):
         super().__init__('ChipCapacitor')
 
+
 class ChipInductor(ChipBase):
+
     def __init__(self):
         super().__init__('ChipInductor')
 

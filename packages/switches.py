@@ -9,6 +9,7 @@ from packages import generic
 
 
 class Button(generic.GenericModelFilter):
+
     def __init__(self):
         super().__init__(Button.PIVOT_BOUNDING_BOX_CENTER)
 

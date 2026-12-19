@@ -5,10 +5,11 @@
 # Copyright (C) 2026 xent
 # Project is distributed under the terms of the GNU General Public License v3.0
 
-from collections import deque
-import itertools
 import copy
+import itertools
 import math
+from collections import deque
+
 import numpy as np
 
 from wrlconv import curves
@@ -16,6 +17,7 @@ from wrlconv import model
 
 DEBUG_ENABLED = False
 DISCARD, HIDDEN, CHAMFER, FUNCTOR, INVERSION, RESOLUTION, TENSION = range(7)
+
 
 def make_control_points(points, controls=None):
     default_tension = 1.0 / 3.0
@@ -130,7 +132,7 @@ def find_shortest_path(graph, start, end):
     # Queue for BFS: stores paths (lists of nodes)
     queue = deque([[start]])
     # Set to keep track of visited nodes to avoid cycles
-    visited = set([start])
+    visited = {start}
 
     while queue:
         # Get the first path from the queue
@@ -243,6 +245,7 @@ class BezierObject:
     EPSILON = 1e-12
 
     class JointCorner:
+
         def __init__(self, center, points, unity_controls, tensions, resolution, inversion):
             self.center = center
             self.points = points
@@ -315,7 +318,6 @@ class BezierObject:
                 return self._build_quad_debug()
             return self._build_tri_debug()
 
-
     class JointEdge:
         TENSION = 1.0 / 3.0
 
@@ -357,11 +359,13 @@ class BezierObject:
 
                 product = np.linalg.det(np.array([self.direction, self.start.u, start_tension]))
                 if abs(product) <= BezierObject.EPSILON:
-                    scale = np.linalg.norm(self.end_pos_n - self.beg_pos_m) / np.linalg.norm(self.direction)
+                    segment = self.end_pos_n - self.beg_pos_m
+                    scale = np.linalg.norm(segment) / np.linalg.norm(self.direction)
                     self.beg_ten_m = start_tension * scale
                 product = np.linalg.det(np.array([self.direction, self.start.v, start_tension]))
                 if abs(product) <= BezierObject.EPSILON:
-                    scale = np.linalg.norm(self.end_pos_m - self.beg_pos_n) / np.linalg.norm(self.direction)
+                    segment = self.end_pos_m - self.beg_pos_n
+                    scale = np.linalg.norm(segment) / np.linalg.norm(self.direction)
                     self.beg_ten_n = start_tension * scale
 
             if end_tension is None:
@@ -373,11 +377,13 @@ class BezierObject:
 
                 product = np.linalg.det(np.array([self.direction, self.end.u, end_tension]))
                 if abs(product) <= BezierObject.EPSILON:
-                    scale = np.linalg.norm(self.beg_pos_n - self.end_pos_m) / np.linalg.norm(self.direction)
+                    segment = self.beg_pos_n - self.end_pos_m
+                    scale = np.linalg.norm(segment) / np.linalg.norm(self.direction)
                     self.end_ten_m = end_tension * scale
                 product = np.linalg.det(np.array([self.direction, self.end.v, end_tension]))
                 if abs(product) <= BezierObject.EPSILON:
-                    scale = np.linalg.norm(self.beg_pos_m - self.end_pos_n) / np.linalg.norm(self.direction)
+                    segment = self.beg_pos_m - self.end_pos_n
+                    scale = np.linalg.norm(segment) / np.linalg.norm(self.direction)
                     self.end_ten_n = end_tension * scale
 
         def get_tension_by_corner(self, point):
@@ -425,12 +431,14 @@ class BezierObject:
                 line3[3] + self.end_ten_n
             )
 
-            patch = curves.BezierQuad(line0, line1, line2, line3,
-                                      (self.edge_resolution, self.line_resolution), self.inversion)
+            patch = curves.BezierQuad(
+                line0, line1, line2, line3, (self.edge_resolution, self.line_resolution),
+                self.inversion
+            )
             return [patch]
 
-
     class JointPatch:
+
         def __init__(self, points, tensions, resolution, inversion, functor=None):
             self.points = points
             self.resolution = resolution
@@ -443,7 +451,6 @@ class BezierObject:
                 return self.functor(self.points, self.tensions, self.resolution, self.inversion)
             return []
 
-
     class JointVector:
         def __init__(self, position, singular, u=np.zeros(3), u_tension=np.zeros(3),
                      v=np.zeros(3), v_tension=np.zeros(3)):
@@ -453,7 +460,6 @@ class BezierObject:
             self.v = v
             self.u_tension = u_tension
             self.v_tension = v_tension
-
 
     def __init__(self, vertices, edges, faces, chamfer, edge_resolution, line_resolution,
                  sharpness=math.pi, vertex_attributes=None, edge_attributes=None,
@@ -468,8 +474,8 @@ class BezierObject:
         self.sharpness = math.cos(sharpness)
         self.epsilon = BezierObject.EPSILON
 
-        self.edge_resolution=edge_resolution
-        self.line_resolution=line_resolution
+        self.edge_resolution = edge_resolution
+        self.line_resolution = line_resolution
 
         self.vertex_attributes = vertex_attributes if vertex_attributes is not None else {}
         self.edge_attributes = {}
@@ -502,8 +508,7 @@ class BezierObject:
         c_index, v_index = 1, len(debug_control.geo_vertices)
         for i, control in enumerate(corner_control):
             pos = corner_pos[i][1]
-            debug_control.geo_vertices.extend([pos + control[0],
-                                               pos + control[1]])
+            debug_control.geo_vertices.extend([pos + control[0], pos + control[1]])
             debug_control.geo_polygons.append([c_index + i, v_index + i * 2])
             debug_control.geo_polygons.append([c_index + i, v_index + i * 2 + 1])
         debug_objects['control'] = debug_control
@@ -514,8 +519,10 @@ class BezierObject:
         c_index, v_index = 1, len(debug_tension.geo_vertices)
         for i, control in enumerate(corner_control):
             pos = corner_pos[i][1]
-            debug_tension.geo_vertices.extend([pos + control[0] * corner_tension[i][0],
-                                               pos + control[1] * corner_tension[i][1]])
+            debug_tension.geo_vertices.extend([
+                pos + control[0] * corner_tension[i][0],
+                pos + control[1] * corner_tension[i][1]
+            ])
             debug_tension.geo_polygons.append([c_index + i, v_index + i * 2])
             debug_tension.geo_polygons.append([c_index + i, v_index + i * 2 + 1])
         debug_objects['tension'] = debug_tension
@@ -608,18 +615,24 @@ class BezierObject:
                 a_ortho *= chamfers[b_key]
                 b_ortho = model.normalize(make_orthogonal(dirs[b_key], dirs[a_key]))
                 b_ortho *= chamfers[a_key]
-                ab_cross_point = curves.get_closest_point(center + b_ortho, dirs[b_key],
-                                                          center + a_ortho, dirs[a_key])
+                ab_cross_point = curves.get_closest_point(
+                    center + b_ortho, dirs[b_key],
+                    center + a_ortho, dirs[a_key]
+                )
 
                 ab_vector = ab_cross_point - center
                 if key is not None and np.dot(ab_vector, average) < 0.0:
                     ab_vector = -ab_vector
                     ab_cross_point = ab_vector + center
 
-                a_control_point = curves.get_closest_point(ab_cross_point, dirs[a_key],
-                                                           center, dirs[b_key])
-                b_control_point = curves.get_closest_point(ab_cross_point, dirs[b_key],
-                                                           center, dirs[a_key])
+                a_control_point = curves.get_closest_point(
+                    ab_cross_point, dirs[a_key],
+                    center, dirs[b_key]
+                )
+                b_control_point = curves.get_closest_point(
+                    ab_cross_point, dirs[b_key],
+                    center, dirs[a_key]
+                )
                 a_control = center - a_control_point
                 b_control = center - b_control_point
 
@@ -656,8 +669,9 @@ class BezierObject:
                 corner_tension.append((tension, tension))
 
             if DEBUG_ENABLED:
-                debug_objects = BezierObject.make_debug_frame(center, dirs, corner_pos,
-                                                              corner_control, corner_tension)
+                debug_objects = BezierObject.make_debug_frame(
+                    center, dirs, corner_pos, corner_control, corner_tension
+                )
             else:
                 debug_objects = None
 
@@ -669,8 +683,9 @@ class BezierObject:
                             (corner_control[i][0], corner_tension[i][0]),
                             (corner_control[i][1], corner_tension[i][1])
                         )
-                        output_vectors[key] = BezierObject.JointVector(corner[1], False,
-                                                                       *tangents[0], *tangents[1])
+                        output_vectors[key] = BezierObject.JointVector(
+                            corner[1], False, *tangents[0], *tangents[1]
+                        )
 
                         pair_key = tuple(sorted((keys[corner[0][2]], keys[corner[0][0]])))
                         if pair_key not in output_corners:
@@ -725,8 +740,9 @@ class BezierObject:
             corner_tension.append((a_tension, c_tension))
 
         if DEBUG_ENABLED:
-            debug_objects = BezierObject.make_debug_frame(center, dirs, corner_pos,
-                                                          corner_control, corner_tension)
+            debug_objects = BezierObject.make_debug_frame(
+                center, dirs, corner_pos, corner_control, corner_tension
+            )
         else:
             debug_objects = None
 
@@ -764,18 +780,20 @@ class BezierObject:
                         origin = corner[1] + corner_control[i][1]
                     tangents.append((-corner_control[i][1], corner_tension[i][1]))
             if origin is not None:
-                output_vectors[key] = BezierObject.JointVector(origin, False,
-                                                               *tangents[0], *tangents[1])
+                output_vectors[key] = BezierObject.JointVector(
+                    origin, False, *tangents[0], *tangents[1]
+                )
 
         if len(corner_pos) in (3, 4):
-            output_patch = BezierObject.JointCorner(center, [corner[1] for corner in corner_pos],
-                                                    corner_control, corner_tension,
-                                                    resolution, inversion)
+            output_patch = BezierObject.JointCorner(
+                center, [corner[1] for corner in corner_pos], corner_control, corner_tension,
+                resolution, inversion
+            )
 
         return (output_corners, output_vectors, output_patch, debug_objects)
 
     def get_edge_inversion(self, key):
-        if not key in self.edge_attributes:
+        if key not in self.edge_attributes:
             return False
 
         attributes = self.edge_attributes[key]
@@ -784,7 +802,7 @@ class BezierObject:
         return False
 
     def get_edge_resolution(self, key):
-        if not key in self.edge_attributes:
+        if key not in self.edge_attributes:
             return self.line_resolution
 
         attributes = self.edge_attributes[key]
@@ -793,7 +811,7 @@ class BezierObject:
         return self.line_resolution
 
     def get_face_functor(self, key):
-        if not key in self.face_attributes:
+        if key not in self.face_attributes:
             return None
 
         attributes = self.face_attributes[key]
@@ -802,7 +820,7 @@ class BezierObject:
         return None
 
     def get_face_inversion(self, key):
-        if not key in self.face_attributes:
+        if key not in self.face_attributes:
             return False
 
         attributes = self.face_attributes[key]
@@ -828,7 +846,7 @@ class BezierObject:
             return self.chamfer
 
     def get_vertex_inversion(self, key):
-        if not key in self.vertex_attributes:
+        if key not in self.vertex_attributes:
             return False
 
         attributes = self.vertex_attributes[key]
@@ -883,7 +901,7 @@ class BezierObject:
             return None
 
     def is_edge_hidden(self, key):
-        if not key in self.edge_attributes:
+        if key not in self.edge_attributes:
             return False
 
         attributes = self.edge_attributes[key]
@@ -892,7 +910,7 @@ class BezierObject:
         return False
 
     def is_vertex_discarded(self, key):
-        if not key in self.vertex_attributes:
+        if key not in self.vertex_attributes:
             return False
 
         attributes = self.vertex_attributes[key]
@@ -901,7 +919,7 @@ class BezierObject:
         return False
 
     def is_vertex_hidden(self, key):
-        if not key in self.vertex_attributes:
+        if key not in self.vertex_attributes:
             return False
 
         attributes = self.vertex_attributes[key]
@@ -1048,11 +1066,7 @@ class BezierObject:
             patch_resolution = self.get_face_resolution([unpack_index(part) for part in indices])
 
             self.output_faces[face_key] = BezierObject.JointPatch(
-                points,
-                tensions,
-                patch_resolution,
-                patch_inversion,
-                patch_functor
+                points, tensions, patch_resolution, patch_inversion, patch_functor
             )
 
     def build(self):
@@ -1098,8 +1112,9 @@ def debug_edges(vertices, edges, faces=[], vertex_attributes=None):
             try:
                 control_beg = vertex_attributes[edge[0]][TENSION][edge[1]]
                 control_end = vertex_attributes[edge[1]][TENSION][edge[0]]
-                curve = curves.Bezier(vertices[edge[0]], control_beg,
-                                    vertices[edge[1]], control_end, 10)
+                curve = curves.Bezier(
+                    vertices[edge[0]], control_beg, vertices[edge[1]], control_end, 10
+                )
                 curve_points = curve.tessellate()
                 start_index = len(mesh.geo_vertices)
                 mesh.geo_vertices.extend(curve_points[1:-1])

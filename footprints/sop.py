@@ -12,6 +12,7 @@ import primitives
 
 
 class SOP(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
         super().__init__(name=descriptor['title'], description=SOP.describe(descriptor), spec=spec)
 
@@ -35,8 +36,9 @@ class SOP(exporter.Footprint):
         self.margin = descriptor['pads']['margin']
         self.pitch = descriptor['pins']['pitch']
         self.side_pitch = self.pitch + (self.side_pad_size[0] - self.pad_size[0]) / 2.0
-        self.title = '{:s}-{:d}'.format(descriptor['package']['subtype'],
-            descriptor['pins']['count'])
+        self.title = '{:s}-{:d}'.format(
+            descriptor['package']['subtype'], descriptor['pins']['count']
+        )
 
     def pad(self, position, count):
         return self.side_pad_size if position in (0, count - 1) else self.pad_size
@@ -69,8 +71,9 @@ class SOP(exporter.Footprint):
             -(first_pin_offset + self.side_pad_size[0] / 2.0 + self.gap + self.thickness),
             (self.body_size[1] + self.pad_size[1]) / 2.0 + self.margin
         ])
-        silkscreen.append(exporter.Circle(dot_mark_position, self.thickness / 2.0,
-                                          self.thickness, True))
+        silkscreen.append(
+            exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
+        )
 
         # Inner first pin mark
         tri_mark_offset = 1.0
@@ -79,17 +82,26 @@ class SOP(exporter.Footprint):
             np.array([-top_corner[0], top_corner[1]]),
             np.array([-top_corner[0] + tri_mark_offset, top_corner[1]])
         ]
-        silkscreen.append(exporter.Poly(tri_mark_points, self.thickness, True,
-                                        exporter.Layer.SILK_FRONT))
+        silkscreen.append(
+            exporter.Poly(tri_mark_points, self.thickness, True, exporter.Layer.SILK_FRONT)
+        )
 
         # Horizontal pads
         y_offset = (self.body_size[1] + self.pad_size[1]) / 2.0 + self.margin
         for i in range(self.rows):
             x_offset = self.spacing(i, self.rows) - first_pin_offset
-            pads.append(exporter.SmdPad(str(i + 1), self.pad(i, self.rows),
-                                        np.array([x_offset, y_offset])))
-            pads.append(exporter.SmdPad(str(i + 1 + self.rows), self.pad(i, self.rows),
-                                        np.array([-x_offset, -y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(i + 1), self.pad(i, self.rows),
+                    np.array([x_offset, y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(i + 1 + self.rows), self.pad(i, self.rows),
+                    np.array([-x_offset, -y_offset])
+                )
+            )
 
         # Central pad
         if self.heatsink_size is not None:
@@ -112,7 +124,8 @@ class SOP(exporter.Footprint):
             heatsink_str = None
 
         output = '{:d} leads, body width {:s} mm, pitch {:s} mm'.format(
-            descriptor['pins']['count'], width_str, pitch_str)
+            descriptor['pins']['count'], width_str, pitch_str
+        )
         if heatsink_str is not None:
             output += ', exposed pad {:s}x{:s} mm'.format(heatsink_str[1], heatsink_str[0])
         return output

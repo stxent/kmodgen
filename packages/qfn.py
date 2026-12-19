@@ -5,12 +5,10 @@
 # Copyright (C) 2022 xent
 # Project is distributed under the terms of the GNU General Public License v3.0
 
-import math
 import numpy as np
 
 import bezier
 import primitives
-from wrlconv import geometry
 from wrlconv import model
 
 
@@ -122,8 +120,9 @@ class QFN:
             np.array([-heatsink_top_corner[0], -heatsink_top_corner[1], -body_size[2] / 2.0]),
             np.array([ heatsink_top_corner[0], -heatsink_top_corner[1], -body_size[2] / 2.0])
         ]
-        heatsink_patch = bezier.default_face_functor(heatsink_corners, tuple([(None, None)] * 4),
-                                                     line_resolution, False)
+        heatsink_patch = bezier.default_face_functor(
+            heatsink_corners, tuple([(None, None)] * 4), line_resolution, False
+        )
         heatsink_part = heatsink_patch[0].tessellate()
 
         # Select heatsink vertices
@@ -310,11 +309,11 @@ class QFN:
             )
         ]
         inner_transform_2 = model.Transform()
-        inner_transform_2.translate(np.array([0.0,  pin_length - band[1] * 2.0 - chamfer, 0.0]))
+        inner_transform_2.translate(np.array([0.0, pin_length - band[1] * 2.0 - chamfer, 0.0]))
         inner_transform_3 = model.Transform()
         inner_transform_3.translate(np.array([0.0, -pin_length + band[1] * 2.0 + chamfer, 0.0]))
         inner_transform_4 = model.Transform()
-        inner_transform_4.translate(np.array([ pin_length - band[0] * 2.0 - chamfer, 0.0, 0.0]))
+        inner_transform_4.translate(np.array([pin_length - band[0] * 2.0 - chamfer, 0.0, 0.0]))
         inner_transform_5 = model.Transform()
         inner_transform_5.translate(np.array([-pin_length + band[0] * 2.0 + chamfer, 0.0, 0.0]))
 
@@ -370,21 +369,26 @@ class QFN:
             dot_mesh = None
         QFN.remove_unused_vertices(source_mesh, size, band)
 
-        edge_pin_forming = QFN.mold_edge_pin_offsets(source_mesh, size, pin_width, pin_pitch,
-                                                     band, plane_size, body_resolution, chamfer,
-                                                     first_pin_offset)
-        corner_pin_forming = QFN.fix_inner_corners(edge_pin_forming, count, size, band, pin_length,
-                                                   chamfer)
-        final_forming = QFN.mold_inner_pin_offsets(corner_pin_forming, size, band, pin_width,
-                                                   pin_height, pin_length, chamfer,
-                                                   first_pin_offset)
+        edge_pin_forming = QFN.mold_edge_pin_offsets(
+            source_mesh, size, pin_width, pin_pitch, band, plane_size, body_resolution, chamfer,
+            first_pin_offset
+        )
+        corner_pin_forming = QFN.fix_inner_corners(
+            edge_pin_forming, count, size, band, pin_length, chamfer
+        )
+        final_forming = QFN.mold_inner_pin_offsets(
+            corner_pin_forming, size, band, pin_width, pin_height, pin_length, chamfer,
+            first_pin_offset
+        )
 
-        pin_mesh = QFN.detach_pads(final_forming, count, size, band, pin_width, pin_pitch,
-                                   first_pin_offset)
+        pin_mesh = QFN.detach_pads(
+            final_forming, count, size, band, pin_width, pin_pitch, first_pin_offset
+        )
 
         if heatsink is not None:
-            body_part, heatsink_part = QFN.make_heatsink_plane(final_forming, size, heatsink,
-                                                               chamfer, line_resolution)
+            body_part, heatsink_part = QFN.make_heatsink_plane(
+                final_forming, size, heatsink, chamfer, line_resolution
+            )
         else:
             body_part = QFN.make_bottom_plane(final_forming, size, chamfer)
             heatsink_part = None
@@ -488,10 +492,13 @@ class QFN:
 
 
 class DFN(QFN):
+
     def __init__(self):
         super().__init__('DFN')
 
+
 class LGA(QFN):
+
     def __init__(self):
         super().__init__('LGA')
 

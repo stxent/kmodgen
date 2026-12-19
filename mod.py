@@ -12,13 +12,20 @@ import os
 import re
 import sys
 
-from wrlconv import model, vrml_export, vrml_export_kicad, vrml_import, x3d_export, x3d_import
 from packages import *
+from wrlconv import model
+from wrlconv import vrml_export
+from wrlconv import vrml_export_kicad
+from wrlconv import vrml_import
+from wrlconv import x3d_export
+from wrlconv import x3d_import
+
 
 def capitalize(name):
     if not name:
         return name
     return name[0].upper() + name[1:]
+
 
 def load_materials(config, extension={}):
     materials = {}
@@ -47,9 +54,12 @@ def load_materials(config, extension={}):
 
     return materials
 
+
 def load_models(config, files, pattern):
-    builders = [entry[1] for entry in inspect.getmembers(sys.modules['packages'])
-        if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('packages.')]
+    builders = [
+        entry[1] for entry in inspect.getmembers(sys.modules['packages'])
+        if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('packages.')
+    ]
     types = []
     for entry in builders:
         types.extend(entry.__dict__['types'])
@@ -76,6 +86,7 @@ def load_models(config, files, pattern):
 
     return models
 
+
 def load_resolutions(config, entries):
     resolutions = config['resolutions']
 
@@ -84,6 +95,7 @@ def load_resolutions(config, entries):
             resolutions[key] = entries[key]
 
     return resolutions
+
 
 def load_templates(entries, path):
     templates = []
@@ -95,6 +107,7 @@ def load_templates(entries, path):
         elif extension == 'x3d':
             templates.extend(x3d_import.load(script_path))
     return templates
+
 
 def parse_args():
     config_path = f'{os.path.dirname(os.path.realpath(__file__))}/config.json'
@@ -126,6 +139,7 @@ def parse_args():
 
     return parser.parse_args()
 
+
 def render_models(models, is_fast, is_simple, is_debug):
     if not models:
         print('Empty set of models')
@@ -141,6 +155,7 @@ def render_models(models, is_fast, is_simple, is_debug):
         export_list.extend(entry[0])
     render = render_ogl41.Render(helper_objects + export_list, effects)
     render.run()
+
 
 def write_models(models, library, output, is_vrml, is_debug=False):
     if library is not None:
@@ -160,6 +175,7 @@ def write_models(models, library, output, is_vrml, is_debug=False):
         if is_debug:
             print(f'Model {group[1]}:{extension} was exported')
 
+
 def main(options):
     config = json.load(open(options.config, 'rb'))
     models = load_models(config, options.files, options.pattern)
@@ -175,6 +191,7 @@ def main(options):
 
     if options.view:
         render_models(models, options.fast, options.simple, options.debug)
+
 
 if __name__ == '__main__':
     parsed_options = parse_args()

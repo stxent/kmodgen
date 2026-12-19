@@ -7,6 +7,7 @@
 
 import copy
 import math
+
 import numpy as np
 
 import bezier
@@ -60,6 +61,7 @@ class CrystalMetalCapSMD:
             return (edges, attributes)
 
         def make_bot_vertices_2(corner_offset, z, r, pad_offset, pad_size): # pylint: disable=invalid-name
+
             def mirror(vertices):
                 return [np.array([-vertex[0], -vertex[1], vertex[2]]) for vertex in vertices]
 
@@ -118,8 +120,10 @@ class CrystalMetalCapSMD:
             return (body_faces, body_attributes, lead_faces, lead_attributes)
 
         def make_bot_vertices_4(corner_offset, z, r, pad_offset, pad_size): # pylint: disable=invalid-name
+
             def mirror_x(vertices):
                 return [np.array([-vertex[0], vertex[1], vertex[2]]) for vertex in vertices]
+
             def mirror_y(vertices):
                 return [np.array([vertex[0], -vertex[1], vertex[2]]) for vertex in vertices]
 
@@ -248,11 +252,13 @@ class CrystalMetalCapSMD:
         vertex_attributes = {}
 
         if contact_count == 4:
-            vertices.extend(make_bot_vertices_4(xy_body, 0.0, body_cavity,
-                                                contact_offset, contact_size))
+            vertices.extend(
+                make_bot_vertices_4(xy_body, 0.0, body_cavity, contact_offset, contact_size)
+            )
         else:
-            vertices.extend(make_bot_vertices_2(xy_body, 0.0, body_cavity,
-                                                contact_offset, contact_size))
+            vertices.extend(
+                make_bot_vertices_2(xy_body, 0.0, body_cavity, contact_offset, contact_size)
+            )
 
         bot_n = len(vertices)
         vertex_attributes.update(make_controls(-body_cavity, len(vertices)))
@@ -326,8 +332,7 @@ class CrystalMetalCapSMD:
                     bot_n + (i + 1) * 8 + (j + 1) % 8,
                     bot_n + i * 8 + (j + 1) % 8,
                     bot_n + i * 8 + j
-                ]
-                for j in range(0, 8)
+                ] for j in range(0, 8)
             ]
 
             if i < 3:
@@ -401,7 +406,8 @@ class CrystalMetalCapSMD:
             for edge in bezier.unpack_edges(hidden_circle):
                 key = tuple(edge)
                 bond_edge_attributes[key][bezier.HIDDEN] = True
-        # Handle vertical edges of first two layers: first layer to bond mesh, second layer to body mesh
+        # Handle vertical edges of first two layers: first layer to bond mesh,
+        # second layer to body mesh
         for i in (1, 2):
             lines = [[bot_n + (i - 1) * 8 + j, bot_n + i * 8 + j] for j in range(8)]
             for edge in lines:
@@ -480,7 +486,6 @@ class CrystalMetalCapSMD:
             lid_chamfer=body_chamfer,
             lid_height=lid_height,
             lid_roundness=lid_roundness,
-
             arc_resolution=resolutions['arc'],
             edge_resolution=resolutions['edge'],
             line_resolution=resolutions['line'],
@@ -498,15 +503,20 @@ class CrystalMetalCapSMD:
 
 
 class CrystalSMD(generic.GenericModelFilter):
+
     def __init__(self):
         super().__init__(CrystalSMD.PIVOT_BOUNDING_BOX_CENTER)
 
+
 class CrystalTH(generic.GenericModelFilter):
+
     def __init__(self):
         super().__init__(CrystalTH.PIVOT_BOUNDING_BOX_CENTER)
 
+
 class CrystalMetalCapSMD2(CrystalMetalCapSMD):
     pass
+
 
 class CrystalMetalCapSMD4(CrystalMetalCapSMD):
     pass

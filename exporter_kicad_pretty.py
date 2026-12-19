@@ -7,6 +7,7 @@
 
 import math
 import time
+
 import numpy as np
 
 import exporter
@@ -14,6 +15,7 @@ import exporter
 
 # Default precision for :g format is 6
 class Converter:
+
     def __init__(self, model_path, model_type='wrl'):
         if model_type not in ('wrl', 'x3d'):
             raise KeyError()
@@ -95,8 +97,10 @@ class Converter:
         if circle.part is not None:
             # Arc
             angle = np.deg2rad(circle.part[0])
-            start = (circle.position[0] + math.cos(angle) * circle.radius,
-                     circle.position[1] + math.sin(angle) * circle.radius)
+            start = (
+                circle.position[0] + math.cos(angle) * circle.radius,
+                circle.position[1] + math.sin(angle) * circle.radius
+            )
             rotation = abs(circle.part[1] - circle.part[0])
 
             out = '  (fp_arc'
@@ -135,8 +139,10 @@ class Converter:
     def string_to_text(string):
         out = f'  (fp_text user {string.text} (at {string.position[0]:g} {string.position[1]:g})' \
               f' (layer {Converter.layers_to_text(string.layer)})\n'
-        out += f'    (effects (font (size {string.font:g} {string.font:g})' \
-              f' (thickness {string.thickness:g})))\n'
+        out += (
+            f'    (effects (font (size {string.font:g} {string.font:g})'
+            f' (thickness {string.thickness:g})))\n'
+        )
         out += '  )\n'
         return out
 

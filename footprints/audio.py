@@ -9,9 +9,11 @@ import exporter
 
 
 class Microphone(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'], description=Microphone.describe(descriptor),
-                         spec=spec)
+        super().__init__(
+            name=descriptor['title'], description=Microphone.describe(descriptor), spec=spec
+        )
 
         self.body_diameter = descriptor['body']['diameter']
         self.pad_drill = descriptor['pads']['drill']
@@ -27,17 +29,26 @@ class Microphone(exporter.Footprint):
         objects.append(exporter.Circle((0.0, 0.0), circle_radius, self.thickness, False))
 
         pin_offset_x, pin_offset_y = self.offset, self.spacing / 2.0
-        objects.append(exporter.HolePad('1', self.pad_size, (pin_offset_x, pin_offset_y),
-            self.pad_drill, exporter.AbstractPad.STYLE_RECT))
-        objects.append(exporter.HolePad('2', self.pad_size, (pin_offset_x, -pin_offset_y),
-            self.pad_drill, exporter.AbstractPad.STYLE_CIRCLE))
+        objects.append(
+            exporter.HolePad(
+                '1', self.pad_size, (pin_offset_x, pin_offset_y), self.pad_drill,
+                exporter.AbstractPad.STYLE_RECT
+            )
+        )
+        objects.append(
+            exporter.HolePad(
+                '2', self.pad_size, (pin_offset_x, -pin_offset_y), self.pad_drill,
+                exporter.AbstractPad.STYLE_CIRCLE
+            )
+        )
 
         return objects
 
     @staticmethod
     def describe(descriptor):
         return 'Microphone, diameter {:d} mm, height {:.1f} mm'.format(
-            int(descriptor['body']['diameter']), descriptor['body']['height'])
+            int(descriptor['body']['diameter']), descriptor['body']['height']
+        )
 
 
 types = [Microphone]

@@ -6,16 +6,23 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import math
+
 import numpy as np
 
 import bezier
 import primitives
-from wrlconv import curves, geometry, helpers, model, x3d_export
+from wrlconv import curves
+from wrlconv import geometry
+from wrlconv import helpers
+from wrlconv import model
+from wrlconv import x3d_export
+
 
 def compare_models(source_file, destination_data):
     with open('tests/' + source_file, 'rb') as source:
         source_data = source.read().decode('utf-8')
     return source_data == destination_data
+
 
 def serialize_models(models, path, name):
     full_path = path / name
@@ -23,6 +30,7 @@ def serialize_models(models, path, name):
     with open(full_path, 'rb') as file:
         data = file.read().decode('utf-8')
     return data
+
 
 def verify_models(meshes, destination_path, source_name):
     serialized = serialize_models(meshes, destination_path, source_name)
@@ -225,6 +233,7 @@ class TestChip:
 
 
 class TestHelpers:
+
     def test_bezier_weight(self):
         try:
             value = curves.calc_bezier_weight((1.0, 0.0, 0.0), None, None)
@@ -458,9 +467,7 @@ class TestPrimitives:
     def test_make_loft_mesh(self, tmp_path):
         model.reset_allocator()
 
-        path = [
-            curves.Line(np.array([0.0, 0.0, -1.0]), np.array([0.0, 0.0, 1.0]), 2)
-        ]
+        path = [curves.Line(np.array([0.0, 0.0, -1.0]), np.array([0.0, 0.0, 1.0]), 2)]
         path_points = []
         for element in path:
             path_points.extend(element.tessellate())
@@ -507,18 +514,15 @@ class TestPrimitives:
     def test_make_rotation_cap(self, tmp_path):
         model.reset_allocator()
 
-        curve = TestPrimitives.make_barrel_curve(radius=1.0, height=2.0, edge_resolution=3,
-                                                 closed=False)
+        curve = TestPrimitives.make_barrel_curve(
+            radius=1.0, height=2.0, edge_resolution=3, closed=False
+        )
         slices = curves.rotate(curve=curve, axis=np.array([0.0, 0.0, 1.0]), edges=24)
 
         beg_cap = primitives.make_rotation_cap_mesh(slices, True)
         end_cap = primitives.make_rotation_cap_mesh(slices, False)
 
-        mesh = geometry.build_rotation_mesh(
-            slices=slices,
-            wrap=True,
-            invert=True
-        )
+        mesh = geometry.build_rotation_mesh(slices=slices, wrap=True, invert=True)
         mesh.append(beg_cap)
         mesh.append(end_cap)
         mesh.optimize()
@@ -944,6 +948,7 @@ class TestShapeScale:
 
     @staticmethod
     def make_simple_scaled_rect(edge_resolution, line_resolution, inversion):
+
         def shift_slice(points, offset):
             return [point + np.array([0.0, 0.0, offset]) for point in points]
 
@@ -965,6 +970,7 @@ class TestShapeScale:
 
     @staticmethod
     def make_smart_scaled_rect(edge_resolution, line_resolution, inversion):
+
         def shift_slice(points, offset):
             return [point + np.array([0.0, 0.0, offset]) for point in points]
 
@@ -996,8 +1002,9 @@ class TestShapeScale:
         mesh_direct.translate(np.array([0.0, 0.0, 0.5]))
         mesh_inverted = TestShapeScale.make_simple_scaled_rect(5, 3, True)
         mesh_inverted.translate(np.array([0.0, 0.0, -0.5]))
-        verify_models([mesh_direct, mesh_inverted], tmp_path,
-                      TestShapeScale.FILE_SHAPE_SCALE_SIMPLE)
+        verify_models(
+            [mesh_direct, mesh_inverted], tmp_path, TestShapeScale.FILE_SHAPE_SCALE_SIMPLE
+        )
 
     def test_smart_scale(self, tmp_path):
         model.reset_allocator()
@@ -1005,8 +1012,7 @@ class TestShapeScale:
         mesh_direct.translate(np.array([0.0, 0.0, 0.5]))
         mesh_inverted = TestShapeScale.make_smart_scaled_rect(5, 3, True)
         mesh_inverted.translate(np.array([0.0, 0.0, -0.5]))
-        verify_models([mesh_direct, mesh_inverted], tmp_path,
-                      TestShapeScale.FILE_SHAPE_SCALE_SMART)
+        verify_models([mesh_direct, mesh_inverted], tmp_path, TestShapeScale.FILE_SHAPE_SCALE_SMART)
 
 
 class TestBezierSurfaces:
@@ -1073,8 +1079,9 @@ class TestBezierSurfaces:
         mesh3 = TestBezierSurfaces.make_surface_quad((2, 3, 2, 1), True)
         mesh3.translate((-2.0, 1.0, 0.0))
 
-        verify_models([mesh0, mesh1, mesh2, mesh3], tmp_path,
-                      TestBezierSurfaces.FILE_SURFACE_QUAD_ASYMMETRIC)
+        verify_models(
+            [mesh0, mesh1, mesh2, mesh3], tmp_path, TestBezierSurfaces.FILE_SURFACE_QUAD_ASYMMETRIC
+        )
 
     def test_surface_tri_asymmetric(self, tmp_path):
         offset_x, offset_y = math.cos(2.0 * math.pi / 3.0), math.sin(2.0 * math.pi / 3.0)
@@ -1087,5 +1094,6 @@ class TestBezierSurfaces:
         mesh2 = TestBezierSurfaces.make_surface_tri((3, 3, 1), True)
         mesh2.translate((offset_x, -offset_y, 0.0))
 
-        verify_models([mesh0, mesh1, mesh2], tmp_path,
-                      TestBezierSurfaces.FILE_SURFACE_TRI_ASYMMETRIC)
+        verify_models(
+            [mesh0, mesh1, mesh2], tmp_path, TestBezierSurfaces.FILE_SURFACE_TRI_ASYMMETRIC
+        )

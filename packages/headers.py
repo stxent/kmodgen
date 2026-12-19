@@ -12,6 +12,7 @@ import re
 import primitives
 from wrlconv import model
 
+
 def lookup(mesh_list, mesh_name):
     for entry in mesh_list:
         if re.search(mesh_name, entry.ident, re.S) is not None:
@@ -20,6 +21,7 @@ def lookup(mesh_list, mesh_name):
 
 
 class PinHeader:
+
     def __init__(self, material='PinHeader'):
         self.material = material
 
@@ -43,8 +45,10 @@ class PinHeader:
             segment.translate([float(i) * pitch, shift, 0.0])
             body.append(segment)
 
-            pin = model.Mesh(parent=model_pin, name='{:s}_{:d}Pin{:d}'.format(name,
-                count[0] * count[1], (i + 1)))
+            pin = model.Mesh(
+                parent=model_pin,
+                name='{:s}_{:d}Pin{:d}'.format(name, count[0] * count[1], (i + 1))
+            )
             pin.translate([float(i) * pitch, shift, 0.001])
             if f'{self.material}.Lead' in materials:
                 pin.appearance().material = materials[f'{self.material}.Lead']
@@ -82,15 +86,14 @@ class PinHeader:
         reference_object = [lookup(templates, name).parent for name in object_names]
 
         return self.generate_header_body(
-            materials,
-            reference_object[0], reference_object[1], reference_object[2], transform,
+            materials, reference_object[0], reference_object[1], reference_object[2], transform,
             (descriptor['pins']['columns'], descriptor['pins']['rows']),
-            primitives.hmils(descriptor['pins']['pitch']),
-            descriptor['title']
+            primitives.hmils(descriptor['pins']['pitch']), descriptor['title']
         )
 
 
 class Jumper(PinHeader):
+
     def __init__(self):
         super().__init__('Jumper')
 
@@ -111,6 +114,7 @@ class Jumper(PinHeader):
 
 
 class AngularPinHeader(PinHeader):
+
     def __init__(self):
         super().__init__('AngularPinHeader')
 
@@ -144,15 +148,14 @@ class AngularPinHeader(PinHeader):
         reference_object = [lookup(templates, name).parent for name in object_names]
 
         return self.generate_header_body(
-            materials,
-            reference_object[0], reference_object[1], reference_object[2], transform,
+            materials, reference_object[0], reference_object[1], reference_object[2], transform,
             (descriptor['pins']['columns'], descriptor['pins']['rows']),
-            primitives.hmils(descriptor['pins']['pitch']),
-            descriptor['title']
+            primitives.hmils(descriptor['pins']['pitch']), descriptor['title']
         )
 
 
 class BoxHeader:
+
     @staticmethod
     def generate_header_body(materials, model_body, model_pin, count, length, pitch, name):
         default_width = primitives.hmils(20.34)
@@ -170,8 +173,10 @@ class BoxHeader:
 
         pins = []
         for i in range(count[0]):
-            pin = model.Mesh(parent=model_pin, name='{:s}_{:d}Pin{:d}'.format(name,
-                count[0] * count[1], (i + 1)))
+            pin = model.Mesh(
+                parent=model_pin,
+                name='{:s}_{:d}Pin{:d}'.format(name, count[0] * count[1], (i + 1))
+            )
             pin.translate([float(i) * pitch, pitch / 2.0, 0.001])
             if 'BoxHeader.Lead' in materials:
                 pin.appearance().material = materials['BoxHeader.Lead']
@@ -199,12 +204,10 @@ class BoxHeader:
         bh_attributed_body.visual_appearance = bh_body.appearance()
 
         return BoxHeader.generate_header_body(
-            materials,
-            bh_attributed_body, bh_pin,
+            materials, bh_attributed_body, bh_pin,
             (descriptor['pins']['columns'], descriptor['pins']['rows']),
             primitives.hmils(descriptor['body']['size'][0]),
-            primitives.hmils(descriptor['pins']['pitch']),
-            descriptor['title']
+            primitives.hmils(descriptor['pins']['pitch']), descriptor['title']
         )
 
 

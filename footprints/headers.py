@@ -6,13 +6,16 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import numpy as np
+
 import exporter
 
 
 class PinHeader(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=PinHeader.describe(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'], description=PinHeader.describe(descriptor), spec=spec
+        )
 
         self.count = np.array([descriptor['pins']['columns'], descriptor['pins']['rows']])
         self.pitch = descriptor['pins']['pitch']
@@ -49,8 +52,12 @@ class PinHeader(exporter.Footprint):
 
         outline_margin = self.pitch - 2.0 * self.gap - self.thickness
         outline_size = np.maximum(self.body_size, self.body_size + self.pad_size - outline_margin)
-        objects.append(exporter.Rect(outline_size / 2.0 + self.body_center,
-                                     -outline_size / 2.0 + self.body_center, self.thickness))
+        objects.append(
+            exporter.Rect(
+                outline_size / 2.0 + self.body_center, -outline_size / 2.0 + self.body_center,
+                self.thickness
+            )
+        )
 
         return objects
 
@@ -67,8 +74,9 @@ class PinHeader(exporter.Footprint):
 
                 offset = np.array([float(x_offset), -float(y_offset)]) * self.pitch
                 offset += np.array([0.0, self.pad_offset])
-                objects.append(exporter.HolePad(str(number), self.pad_size, offset, self.pad_drill,
-                                                style))
+                objects.append(
+                    exporter.HolePad(str(number), self.pad_size, offset, self.pad_drill, style)
+                )
 
         return objects
 
@@ -78,6 +86,7 @@ class PinHeader(exporter.Footprint):
 
 
 class AngularPinHeader(PinHeader):
+
     def __init__(self, spec, descriptor):
         super().__init__(spec, descriptor)
 
@@ -93,30 +102,36 @@ class AngularPinHeader(PinHeader):
         outline_margin = self.pitch - 2.0 * self.gap - self.thickness
         outline_size = np.maximum(self.body_size, self.body_size + self.pad_size - outline_margin)
         line_offset_x = outline_size[0] / 2.0
-        line_offset_y = np.maximum(self.pitch / 2.0,
-                                   self.gap + (self.pad_size[1] + self.thickness) / 2.0)
+        line_offset_y = np.maximum(
+            self.pitch / 2.0, self.gap + (self.pad_size[1] + self.thickness) / 2.0
+        )
 
-        objects.append(exporter.Rect(
-            outline_size / 2.0 + self.body_center - edge_margin,
-            -outline_size / 2.0 + self.body_center,
-            self.thickness
-        ))
-        objects.append(exporter.Line(
-            np.array([line_offset_x + self.body_center[0], line_offset_y]),
-            np.array([-line_offset_x + self.body_center[0], line_offset_y]),
-            self.thickness
-        ))
+        objects.append(
+            exporter.Rect(
+                outline_size / 2.0 + self.body_center - edge_margin,
+                -outline_size / 2.0 + self.body_center, self.thickness
+            )
+        )
+        objects.append(
+            exporter.Line(
+                np.array([line_offset_x + self.body_center[0], line_offset_y]),
+                np.array([-line_offset_x + self.body_center[0], line_offset_y]), self.thickness
+            )
+        )
 
         return objects
 
 
 class BoxHeader(PinHeader):
+
     def __init__(self, spec, descriptor):
         super().__init__(spec, descriptor)
         self.body_size = np.array(descriptor['body']['size'])
 
+
 class Jumper(PinHeader):
     pass
+
 
 class ScrewTerminalBlock(PinHeader):
     pass

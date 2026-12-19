@@ -9,12 +9,14 @@ import datetime
 import math
 import re
 import time
+
 import numpy as np
 
 import exporter
 
 
 class Converter:
+
     def __init__(self, model_path, library_path=None, library_name=None, model_type='wrl'):
         if model_type not in ('wrl', 'x3d'):
             raise KeyError()
@@ -28,8 +30,10 @@ class Converter:
         if circle.part is not None:
             # Arc
             angle = np.deg2rad(circle.part[0])
-            start = (circle.position[0] + math.cos(angle) * circle.radius,
-                     circle.position[1] + math.sin(angle) * circle.radius)
+            start = (
+                circle.position[0] + math.cos(angle) * circle.radius,
+                circle.position[1] + math.sin(angle) * circle.radius
+            )
             return f'DA {circle.position[0]:g} {circle.position[1]:g} {start[0]:g} {start[1]:g}' \
                    f' {int(abs(circle.part[1] - circle.part[0]) * 10.0)} {circle.thickness:g} 21\n'
 

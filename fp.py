@@ -15,7 +15,6 @@ import sys
 import exporter_kicad
 import exporter_kicad_pretty
 import exporter_kicad_pretty_v2
-
 from footprints import *
 
 
@@ -80,8 +79,10 @@ class Generator:
 
     @staticmethod
     def load():
-        builders = [entry[1] for entry in inspect.getmembers(sys.modules['footprints'])
-            if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('footprints.')]
+        builders = [
+            entry[1] for entry in inspect.getmembers(sys.modules['footprints'])
+            if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('footprints.')
+        ]
         types = []
         for entry in builders:
             types.extend(entry.__dict__['types'])
@@ -137,6 +138,7 @@ def main():
         pattern = re.compile(options.pattern, re.S)
         generator = Generator(options.library, options.output, output_format, options.vrml)
         generator.generate(spec, desc['parts'], pattern, options.debug)
+
 
 if __name__ == '__main__':
     main()

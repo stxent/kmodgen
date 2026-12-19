@@ -7,6 +7,7 @@
 
 import copy
 import math
+
 import numpy as np
 
 import bezier
@@ -15,6 +16,7 @@ from wrlconv import curves
 
 
 class MELF:
+
     def __init__(self):
         pass
 

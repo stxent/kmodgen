@@ -12,9 +12,9 @@ import primitives
 
 
 class FFC(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=FFC.describe(descriptor), spec=spec)
+        super().__init__(name=descriptor['title'], description=FFC.describe(descriptor), spec=spec)
 
         try:
             self.body_size = np.array([
@@ -65,8 +65,9 @@ class FFC(exporter.Footprint):
             (total_pads_width / 2.0) * self.inversion,
             -(self.signal_pad_size[1] / 2.0 + self.gap + self.thickness)
         ])
-        silkscreen.append(exporter.Circle(dot_mark_position, self.thickness / 2.0,
-                                          self.thickness, True))
+        silkscreen.append(
+            exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
+        )
 
         # Signal pads
         for i in range(self.count):
@@ -78,16 +79,22 @@ class FFC(exporter.Footprint):
             mount_pad_offset = np.array([total_pads_width / 2.0, 0.0]) + self.mount_pad_spacing
             pads.append(exporter.SmdPad('', self.mount_pad_size, mount_pad_offset * [+1, 1]))
             pads.append(exporter.SmdPad('', self.mount_pad_size, mount_pad_offset * [-1, 1]))
-            cutouts.append(exporter.Cutout(
-                np.array([total_pads_width, self.gap * 2.0]) + self.signal_pad_size, (0.0, 0.0)))
+            cutouts.append(
+                exporter.Cutout(
+                    np.array([total_pads_width, self.gap * 2.0]) + self.signal_pad_size, (0.0, 0.0)
+                )
+            )
 
         # Body outline
         if self.body_size is not None and self.body_offset is not None:
-            outline = exporter.Rect(self.body_size / 2.0 + self.body_offset,
-                self.body_size / -2.0 + self.body_offset, self.thickness)
+            outline = exporter.Rect(
+                self.body_size / 2.0 + self.body_offset, self.body_size / -2.0 + self.body_offset,
+                self.thickness
+            )
 
-            process_func = lambda x: exporter.collide_line(x, pads + cutouts, self.thickness,
-                self.gap)
+            process_func = lambda x: exporter.collide_line(
+                x, pads + cutouts, self.thickness, self.gap
+            )
             for line in outline.lines:
                 silkscreen.extend(process_func(line))
 
@@ -105,13 +112,18 @@ class FFC(exporter.Footprint):
             style_str = ''
 
         return 'FFC/FPC connector, {:s} mm pitch, surface mount, {:s}{:d} circuits'.format(
-            pitch_str, style_str, descriptor['pins']['count'])
+            pitch_str, style_str, descriptor['pins']['count']
+        )
 
 
 class IpxFootprint(exporter.Footprint):
+
     def __init__(self, spec, descriptor, core_size, core_offset, side_size, side_offset):
-        super().__init__(name=descriptor['title'],
-                         description='Miniature RF connector for high-frequency signals', spec=spec)
+        super().__init__(
+            name=descriptor['title'],
+            description='Miniature RF connector for high-frequency signals',
+            spec=spec
+        )
 
         self.core_offset, self.core_size = np.array(core_offset), np.array(core_size)
         self.side_offset, self.side_size = np.array(side_offset), np.array(side_size)
@@ -123,17 +135,16 @@ class IpxFootprint(exporter.Footprint):
 
         # Pads
         pads.append(exporter.SmdPad('1', self.core_size, self.core_offset))
-        pads.append(exporter.SmdPad('2', self.side_size,
-            self.side_offset * np.array([+1.0, +1.0])))
-        pads.append(exporter.SmdPad('2', self.side_size,
-            self.side_offset * np.array([+1.0, -1.0])))
+        pads.append(exporter.SmdPad('2', self.side_size, self.side_offset * np.array([+1.0, +1.0])))
+        pads.append(exporter.SmdPad('2', self.side_size, self.side_offset * np.array([+1.0, -1.0])))
 
         # Body outline
         outline_delta_x = (self.body_size[0] - self.side_size[0] - self.thickness) / 2.0
         outline_delta_x = self.gap - outline_delta_x if outline_delta_x < self.gap else 0.0
         outline_size = np.array([
             self.body_size[0] / 2.0 + outline_delta_x,
-            self.body_size[1] / 2.0])
+            self.body_size[1] / 2.0
+        ])
         outline = exporter.Rect(outline_size, outline_size * -1.0, self.thickness)
 
         process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
@@ -144,23 +155,33 @@ class IpxFootprint(exporter.Footprint):
 
 
 class IPX(IpxFootprint):
+
     def __init__(self, spec, descriptor):
-        super().__init__(spec=spec, descriptor=descriptor, core_size=(1.0, 1.0),
-                         core_offset=(1.5, 0.0), side_size=(2.2, 1.05),
-                         side_offset=(0.0, 1.475))
+        super().__init__(
+            spec=spec,
+            descriptor=descriptor,
+            core_size=(1.0, 1.0),
+            core_offset=(1.5, 0.0),
+            side_size=(2.2, 1.05),
+            side_offset=(0.0, 1.475)
+        )
 
 
 class MemoryCard(exporter.Footprint):
-    class MountHole(exporter.AbstractPad):
-        def __init__(self, number, position, diameter):
-            super().__init__(number, (diameter, diameter), position, diameter,
-                             exporter.AbstractPad.STYLE_CIRCLE, exporter.AbstractPad.FAMILY_NPTH,
-                             exporter.AbstractPad.LAYERS_NONE, exporter.AbstractPad.LAYERS_NONE)
 
+    class MountHole(exporter.AbstractPad):
+
+        def __init__(self, number, position, diameter):
+            super().__init__(
+                number, (diameter, diameter), position, diameter, exporter.AbstractPad.STYLE_CIRCLE,
+                exporter.AbstractPad.FAMILY_NPTH, exporter.AbstractPad.LAYERS_NONE,
+                exporter.AbstractPad.LAYERS_NONE
+            )
 
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=MemoryCard.describe(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'], description=MemoryCard.describe(descriptor), spec=spec
+        )
 
         self.signal_pad_count = 9
         self.signal_pad_size = np.array([0.7, 1.6])
@@ -185,8 +206,9 @@ class MemoryCard(exporter.Footprint):
         # First pin mark
         dot_mark_position = self.signal_pad_offset \
             - np.array([0.0, self.signal_pad_size[1] / 2.0 + self.gap + self.thickness])
-        silkscreen.append(exporter.Circle(dot_mark_position, self.thickness / 2.0,
-                                          self.thickness, True))
+        silkscreen.append(
+            exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
+        )
 
         # Mounting pads
         for i in range(len(self.mount_pad_sizes)):
@@ -194,20 +216,23 @@ class MemoryCard(exporter.Footprint):
 
         # Mounting holes
         for i in range(len(self.mount_hole_offsets)):
-            pads.append(MemoryCard.MountHole('', self.mount_hole_offsets[i],
-                self.mount_hole_diameter))
+            pads.append(
+                MemoryCard.MountHole('', self.mount_hole_offsets[i], self.mount_hole_diameter)
+            )
 
         # Signal pads
         for i in range(self.signal_pad_count):
             x_offset = self.signal_pad_offset[0] + self.signal_pad_pitch * i
             y_offset = self.signal_pad_offset[1]
-            pads.append(exporter.SmdPad(str(i + 1), self.signal_pad_size,
-                                        np.array([x_offset, y_offset])))
+            pads.append(
+                exporter.SmdPad(str(i + 1), self.signal_pad_size, np.array([x_offset, y_offset]))
+            )
 
         # Body outline
         top_corner = self.body_size / 2.0
-        outline = exporter.Rect(top_corner + self.body_offset, -top_corner + self.body_offset,
-            self.thickness)
+        outline = exporter.Rect(
+            top_corner + self.body_offset, -top_corner + self.body_offset, self.thickness
+        )
 
         process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
         for line in outline.lines:
@@ -221,16 +246,21 @@ class MemoryCard(exporter.Footprint):
 
 
 class AngularSmaFootprint(exporter.Footprint):
-    class SidePad(exporter.AbstractPad):
-        def __init__(self, number, size, position, layer):
-            super().__init__(number, size, position, 0.0,
-                             exporter.AbstractPad.STYLE_RECT, exporter.AbstractPad.FAMILY_SMD,
-                             layer, exporter.AbstractPad.LAYERS_NONE)
 
+    class SidePad(exporter.AbstractPad):
+
+        def __init__(self, number, size, position, layer):
+            super().__init__(
+                number, size, position, 0.0, exporter.AbstractPad.STYLE_RECT,
+                exporter.AbstractPad.FAMILY_SMD, layer, exporter.AbstractPad.LAYERS_NONE
+            )
 
     def __init__(self, spec, descriptor, space, inner_size, outer_size):
-        super().__init__(name=descriptor['title'],
-                         description=AngularSmaFootprint.describe(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'],
+            description=AngularSmaFootprint.describe(descriptor),
+            spec=spec
+        )
 
         self.space = space
         self.inner_size = np.array(inner_size)
@@ -250,16 +280,31 @@ class AngularSmaFootprint(exporter.Footprint):
         objects.append(exporter.Label(self.name, (0.0, 0.0), self.thickness, self.font))
 
         # Pads
-        objects.append(AngularSmaFootprint.SidePad('1', self.inner_size, (0.0, 0.0),
-            exporter.AbstractPad.LAYERS_FRONT))
-        objects.append(AngularSmaFootprint.SidePad('2', self.outer_size, (self.space, 0.0),
-            exporter.AbstractPad.LAYERS_FRONT))
-        objects.append(AngularSmaFootprint.SidePad('2', self.outer_size, (-self.space, 0.0),
-            exporter.AbstractPad.LAYERS_FRONT))
-        objects.append(AngularSmaFootprint.SidePad('2', self.outer_size, (self.space, 0.0),
-            exporter.AbstractPad.LAYERS_BACK))
-        objects.append(AngularSmaFootprint.SidePad('2', self.outer_size, (-self.space, 0.0),
-            exporter.AbstractPad.LAYERS_BACK))
+        objects.append(
+            AngularSmaFootprint.SidePad(
+                '1', self.inner_size, (0.0, 0.0), exporter.AbstractPad.LAYERS_FRONT
+            )
+        )
+        objects.append(
+            AngularSmaFootprint.SidePad(
+                '2', self.outer_size, (self.space, 0.0), exporter.AbstractPad.LAYERS_FRONT
+            )
+        )
+        objects.append(
+            AngularSmaFootprint.SidePad(
+                '2', self.outer_size, (-self.space, 0.0), exporter.AbstractPad.LAYERS_FRONT
+            )
+        )
+        objects.append(
+            AngularSmaFootprint.SidePad(
+                '2', self.outer_size, (self.space, 0.0), exporter.AbstractPad.LAYERS_BACK
+            )
+        )
+        objects.append(
+            AngularSmaFootprint.SidePad(
+                '2', self.outer_size, (-self.space, 0.0), exporter.AbstractPad.LAYERS_BACK
+            )
+        )
 
         # Body outline
         x_outline = self.gap + self.thickness / 2.0 + self.outer_size[0] / 2.0 + self.space
@@ -272,10 +317,16 @@ class AngularSmaFootprint(exporter.Footprint):
             np.array([-x_outline, y_top_outline]),
             np.array([-x_outline, y_bottom_outline])
         ]
-        objects.extend(AngularSmaFootprint.make_poly_line(outline_points, self.thickness,
-            exporter.Layer.SILK_FRONT))
-        objects.extend(AngularSmaFootprint.make_poly_line(outline_points, self.thickness,
-            exporter.Layer.SILK_BACK))
+        objects.extend(
+            AngularSmaFootprint.make_poly_line(
+                outline_points, self.thickness, exporter.Layer.SILK_FRONT
+            )
+        )
+        objects.extend(
+            AngularSmaFootprint.make_poly_line(
+                outline_points, self.thickness, exporter.Layer.SILK_BACK
+            )
+        )
 
         return objects
 
@@ -285,10 +336,16 @@ class AngularSmaFootprint(exporter.Footprint):
 
 
 class SMA:
+
     def __init__(self, spec, descriptor):
         if descriptor['body']['angular']:
-            self.impl = AngularSmaFootprint(spec=spec, descriptor=descriptor, space=2.65,
-                                            inner_size=(1.5, 4.6), outer_size=(2.0, 4.6))
+            self.impl = AngularSmaFootprint(
+                spec=spec,
+                descriptor=descriptor,
+                space=2.65,
+                inner_size=(1.5, 4.6),
+                outer_size=(2.0, 4.6)
+            )
         else:
             raise ValueError() # TODO Add more variants
 
@@ -301,16 +358,20 @@ class SMA:
 
 
 class MiniUSB(exporter.Footprint):
-    class MountHole(exporter.AbstractPad):
-        def __init__(self, number, position, diameter):
-            super().__init__(number, (diameter, diameter), position, diameter,
-                             exporter.AbstractPad.STYLE_CIRCLE, exporter.AbstractPad.FAMILY_NPTH,
-                             exporter.AbstractPad.LAYERS_NONE, exporter.AbstractPad.LAYERS_NONE)
 
+    class MountHole(exporter.AbstractPad):
+
+        def __init__(self, number, position, diameter):
+            super().__init__(
+                number, (diameter, diameter), position, diameter, exporter.AbstractPad.STYLE_CIRCLE,
+                exporter.AbstractPad.FAMILY_NPTH, exporter.AbstractPad.LAYERS_NONE,
+                exporter.AbstractPad.LAYERS_NONE
+            )
 
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=MiniUSB.describe(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'], description=MiniUSB.describe(descriptor), spec=spec
+        )
 
         self.pad_offset = 3.05
         self.pad_pitch = 0.8
@@ -333,32 +394,41 @@ class MiniUSB(exporter.Footprint):
             self.pad_offset + self.pad_size[0] / 2.0 + self.gap + self.thickness,
             -2.0 * self.pad_pitch
         ])
-        silkscreen.append(exporter.Circle(dot_mark_position, self.thickness / 2.0,
-                                          self.thickness, True))
+        silkscreen.append(
+            exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
+        )
 
         # Pads
         for i in range(5):
             y_offset = float(i - 2) * self.pad_pitch
             pads.append(exporter.SmdPad(str(i + 1), self.pad_size, (self.pad_offset, y_offset)))
 
-        pads.append(exporter.SmdPad('', self.mount_pad_size,
-            (self.back_mount_pad, self.mount_pad_offset)))
-        pads.append(exporter.SmdPad('', self.mount_pad_size,
-            (self.back_mount_pad, -self.mount_pad_offset)))
-        pads.append(exporter.SmdPad('', self.mount_pad_size,
-            (self.front_mount_pad, self.mount_pad_offset)))
-        pads.append(exporter.SmdPad('', self.mount_pad_size,
-            (self.front_mount_pad, -self.mount_pad_offset)))
+        pads.append(
+            exporter.SmdPad('', self.mount_pad_size, (self.back_mount_pad, self.mount_pad_offset))
+        )
+        pads.append(
+            exporter.SmdPad('', self.mount_pad_size, (self.back_mount_pad, -self.mount_pad_offset))
+        )
+        pads.append(
+            exporter.SmdPad('', self.mount_pad_size, (self.front_mount_pad, self.mount_pad_offset))
+        )
+        pads.append(
+            exporter.SmdPad(
+                '', self.mount_pad_size, (self.front_mount_pad, -self.mount_pad_offset)
+            )
+        )
 
-        pads.append(MiniUSB.MountHole('', (0.0, self.mount_hole_spacing),
-            self.mount_hole_diameter))
-        pads.append(MiniUSB.MountHole('', (0.0, -self.mount_hole_spacing),
-            self.mount_hole_diameter))
+        pads.append(MiniUSB.MountHole('', (0.0, self.mount_hole_spacing), self.mount_hole_diameter))
+        pads.append(
+            MiniUSB.MountHole('', (0.0, -self.mount_hole_spacing), self.mount_hole_diameter)
+        )
 
         edge_margin = np.array([self.thickness / 2.0, 0])
         top_corner = self.body_size / 2.0
-        outline = exporter.Rect(top_corner - self.body_offset,
-            edge_margin - top_corner - self.body_offset, self.thickness)
+        outline = exporter.Rect(
+            top_corner - self.body_offset, edge_margin - top_corner - self.body_offset,
+            self.thickness
+        )
 
         process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
         for line in outline.lines:
@@ -372,16 +442,20 @@ class MiniUSB(exporter.Footprint):
 
 
 class USBTypeC(exporter.Footprint):
-    class MountHole(exporter.AbstractPad):
-        def __init__(self, number, position, size, hole):
-            super().__init__(number, size, position, hole,
-                             exporter.AbstractPad.STYLE_OVAL, exporter.AbstractPad.FAMILY_TH,
-                             exporter.AbstractPad.LAYERS_BOTH, exporter.AbstractPad.LAYERS_NONE)
 
+    class MountHole(exporter.AbstractPad):
+
+        def __init__(self, number, position, size, hole):
+            super().__init__(
+                number, size, position, hole, exporter.AbstractPad.STYLE_OVAL,
+                exporter.AbstractPad.FAMILY_TH, exporter.AbstractPad.LAYERS_BOTH,
+                exporter.AbstractPad.LAYERS_NONE
+            )
 
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=MiniUSB.describe(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'], description=MiniUSB.describe(descriptor), spec=spec
+        )
 
         self.pad_offset = 4.75
         self.pad_pitch_a = 0.5
@@ -419,34 +493,58 @@ class USBTypeC(exporter.Footprint):
         titles_right = ['B1', 'B4']
         for i in range(2):
             x_offset = self.pad_start_b - float(i) * self.pad_pitch_b
-            pads.append(exporter.SmdPad(titles_left[i], self.pad_size_b,
-                (-x_offset, -self.pad_offset)))
-            pads.append(exporter.SmdPad(titles_right[i], self.pad_size_b,
-                (x_offset, -self.pad_offset)))
+            pads.append(
+                exporter.SmdPad(titles_left[i], self.pad_size_b, (-x_offset, -self.pad_offset))
+            )
+            pads.append(
+                exporter.SmdPad(titles_right[i], self.pad_size_b, (x_offset, -self.pad_offset))
+            )
 
-        pads.append(MiniUSB.MountHole('', (self.mount_hole_spacing_a, -self.mount_hole_offset_a),
-            self.mount_hole_diameter_a))
-        pads.append(MiniUSB.MountHole('', (-self.mount_hole_spacing_a, -self.mount_hole_offset_a),
-            self.mount_hole_diameter_a))
+        pads.append(
+            MiniUSB.MountHole(
+                '', (self.mount_hole_spacing_a, -self.mount_hole_offset_a),
+                self.mount_hole_diameter_a
+            )
+        )
+        pads.append(
+            MiniUSB.MountHole(
+                '', (-self.mount_hole_spacing_a, -self.mount_hole_offset_a),
+                self.mount_hole_diameter_a
+            )
+        )
 
-        pads.append(USBTypeC.MountHole('SHIELD',
-            (self.mount_hole_spacing_b, -self.mount_hole_offset_b),
-            self.mount_hole_size_b, self.mount_hole_b))
-        pads.append(USBTypeC.MountHole('SHIELD',
-            (-self.mount_hole_spacing_b, -self.mount_hole_offset_b),
-            self.mount_hole_size_b, self.mount_hole_b))
+        pads.append(
+            USBTypeC.MountHole(
+                'SHIELD', (self.mount_hole_spacing_b, -self.mount_hole_offset_b),
+                self.mount_hole_size_b, self.mount_hole_b
+            )
+        )
+        pads.append(
+            USBTypeC.MountHole(
+                'SHIELD', (-self.mount_hole_spacing_b, -self.mount_hole_offset_b),
+                self.mount_hole_size_b, self.mount_hole_b
+            )
+        )
 
-        pads.append(USBTypeC.MountHole('SHIELD',
-            (self.mount_hole_spacing_b, -self.mount_hole_offset_c),
-            self.mount_hole_size_c, self.mount_hole_c))
-        pads.append(USBTypeC.MountHole('SHIELD',
-            (-self.mount_hole_spacing_b, -self.mount_hole_offset_c),
-            self.mount_hole_size_c, self.mount_hole_c))
+        pads.append(
+            USBTypeC.MountHole(
+                'SHIELD', (self.mount_hole_spacing_b, -self.mount_hole_offset_c),
+                self.mount_hole_size_c, self.mount_hole_c
+            )
+        )
+        pads.append(
+            USBTypeC.MountHole(
+                'SHIELD', (-self.mount_hole_spacing_b, -self.mount_hole_offset_c),
+                self.mount_hole_size_c, self.mount_hole_c
+            )
+        )
 
         edge_margin = np.array([self.thickness / 2.0, 0])
         top_corner = self.body_size / 2.0
-        outline = exporter.Rect(top_corner - self.body_offset,
-            edge_margin - top_corner - self.body_offset, self.thickness)
+        outline = exporter.Rect(
+            top_corner - self.body_offset, edge_margin - top_corner - self.body_offset,
+            self.thickness
+        )
 
         process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
         for line in outline.lines:
@@ -460,6 +558,7 @@ class USBTypeC(exporter.Footprint):
 
 
 class USB:
+
     def __init__(self, spec, descriptor):
         if descriptor['body']['type'] == 'c':
             self.impl = USBTypeC(spec, descriptor)
@@ -477,16 +576,18 @@ class USB:
 
 
 class XT(exporter.Footprint):
-    class MountHole(exporter.AbstractPad):
-        def __init__(self, number, position, diameter):
-            super().__init__(number, (diameter, diameter), position, diameter,
-                             exporter.AbstractPad.STYLE_CIRCLE, exporter.AbstractPad.FAMILY_NPTH,
-                             exporter.AbstractPad.LAYERS_NONE, exporter.AbstractPad.LAYERS_NONE)
 
+    class MountHole(exporter.AbstractPad):
+
+        def __init__(self, number, position, diameter):
+            super().__init__(
+                number, (diameter, diameter), position, diameter, exporter.AbstractPad.STYLE_CIRCLE,
+                exporter.AbstractPad.FAMILY_NPTH, exporter.AbstractPad.LAYERS_NONE,
+                exporter.AbstractPad.LAYERS_NONE
+            )
 
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=XT.describe(descriptor), spec=spec)
+        super().__init__(name=descriptor['title'], description=XT.describe(descriptor), spec=spec)
 
         self.body_size = np.array(descriptor['body']['size'])
         self.body_offset_from_pin = np.array(descriptor['body']['offset'])
@@ -521,7 +622,9 @@ class XT(exporter.Footprint):
         for i in range(self.pin_count):
             offset = self.pad_offset - self.pin_pitch * i
             style = exporter.AbstractPad.STYLE_RECT if i == 0 else exporter.AbstractPad.STYLE_CIRCLE
-            pads.append(exporter.HolePad(str(i + 1), self.pad_size, (offset, 0.0), self.pad_hole, style))
+            pads.append(
+                exporter.HolePad(str(i + 1), self.pad_size, (offset, 0.0), self.pad_hole, style)
+            )
 
         # Body outline
         body_offset = np.array([0.0, self.body_size[1] / 2.0 + self.body_offset_from_pin])
@@ -555,14 +658,18 @@ class XT(exporter.Footprint):
 
 # Aliases
 
+
 class EastRisingHB(FFC):
     pass
+
 
 class EastRisingHT(FFC):
     pass
 
+
 class Molex52271(FFC):
     pass
+
 
 class Molex53261(FFC):
     pass

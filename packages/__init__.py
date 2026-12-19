@@ -7,5 +7,7 @@
 
 import os
 
-__all__ = list(map(lambda x: x[:-3], filter(lambda x: x.endswith(".py") and x != "__init__.py",
-        os.listdir(os.path.dirname(__file__)))))
+__all__ = [
+    x[:-3] for x in os.listdir(os.path.dirname(__file__))
+    if x.endswith('.py') and x != '__init__.py'
+]

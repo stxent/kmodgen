@@ -6,13 +6,16 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import numpy as np
+
 import exporter
 
 
 class Button(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=Button.describe(descriptor), spec=spec)
+        super().__init__(
+            name=descriptor['title'], description=Button.describe(descriptor), spec=spec
+        )
 
         self.body_size = np.array(descriptor['body']['size'])
         self.pad_size = np.array(descriptor['pads']['size'])
@@ -56,6 +59,7 @@ class Button(exporter.Footprint):
 
 
 class DIP(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
         super().__init__(name=descriptor['title'], description=DIP.describe(descriptor), spec=spec)
 
@@ -80,10 +84,16 @@ class DIP(exporter.Footprint):
         for i in range(columns):
             x_offset = i * self.pitch[0] - first_pin_offset
             y_offset = self.pitch[1] / 2.0
-            pads.append(exporter.SmdPad(str(i + 1), self.pad_size,
-                                        np.array([x_offset, y_offset])))
-            pads.append(exporter.SmdPad(str(self.count - i), self.pad_size,
-                                        np.array([x_offset, -y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(i + 1), self.pad_size, np.array([x_offset, y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(self.count - i), self.pad_size, np.array([x_offset, -y_offset])
+                )
+            )
 
         objects.extend(pads)
         return objects

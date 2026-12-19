@@ -10,6 +10,7 @@ import inspect
 import json
 import sys
 
+
 def list_entries(files):
     for filename in files:
         description = json.loads(open(filename, 'rb').read())
@@ -20,25 +21,32 @@ def list_entries(files):
                 raise KeyError()
             print(part['package']['type'] + ' ' + part['title'])
 
+
 def list_footprints():
-    builders = [entry[1] for entry in inspect.getmembers(sys.modules['footprints'])
-        if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('footprints.')]
+    builders = [
+        entry[1] for entry in inspect.getmembers(sys.modules['footprints'])
+        if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('footprints.')
+    ]
     types = []
     for entry in builders:
         types.extend(entry.__dict__['types'])
 
     for entry in types:
         print(entry.__name__)
+
 
 def list_models():
-    builders = [entry[1] for entry in inspect.getmembers(sys.modules['packages'])
-        if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('packages.')]
+    builders = [
+        entry[1] for entry in inspect.getmembers(sys.modules['packages'])
+        if inspect.ismodule(entry[1]) and entry[1].__name__.startswith('packages.')
+    ]
     types = []
     for entry in builders:
         types.extend(entry.__dict__['types'])
 
     for entry in types:
         print(entry.__name__)
+
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -50,6 +58,7 @@ def parse_args():
     parser.add_argument(dest='files', nargs='*')
 
     return parser.parse_args()
+
 
 if __name__ == '__main__':
     parsed_options = parse_args()

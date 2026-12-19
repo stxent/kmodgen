@@ -7,6 +7,7 @@
 
 import math
 import uuid
+
 import numpy as np
 
 import exporter
@@ -69,8 +70,9 @@ class Converter:
 
     @staticmethod
     def make_uuid():
-        out = str(uuid.uuid3(uuid.NAMESPACE_DNS,
-                             f'{Converter.UUID_PREFIX}:{Converter.UUID_SEQUENCE}'))
+        out = str(
+            uuid.uuid3(uuid.NAMESPACE_DNS, f'{Converter.UUID_PREFIX}:{Converter.UUID_SEQUENCE}')
+        )
         Converter.UUID_SEQUENCE += 1
         return out
 
@@ -120,12 +122,18 @@ class Converter:
             mid_angle = np.deg2rad(circle.part[0] + rotation / 2.0)
             end_angle = np.deg2rad(circle.part[1])
 
-            beg = (circle.position[0] + math.cos(beg_angle) * circle.radius,
-                   circle.position[1] + math.sin(beg_angle) * circle.radius)
-            mid = (circle.position[0] + math.cos(mid_angle) * circle.radius,
-                   circle.position[1] + math.sin(mid_angle) * circle.radius)
-            end = (circle.position[0] + math.cos(end_angle) * circle.radius,
-                   circle.position[1] + math.sin(end_angle) * circle.radius)
+            beg = (
+                circle.position[0] + math.cos(beg_angle) * circle.radius,
+                circle.position[1] + math.sin(beg_angle) * circle.radius
+            )
+            mid = (
+                circle.position[0] + math.cos(mid_angle) * circle.radius,
+                circle.position[1] + math.sin(mid_angle) * circle.radius
+            )
+            end = (
+                circle.position[0] + math.cos(end_angle) * circle.radius,
+                circle.position[1] + math.sin(end_angle) * circle.radius
+            )
 
             out = '\t(fp_arc\n'
             out += f'\t\t(start {round(beg[0], 6):g} {round(beg[1], 6):g})\n'

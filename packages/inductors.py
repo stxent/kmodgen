@@ -7,6 +7,7 @@
 
 import copy
 import math
+
 import numpy as np
 
 import primitives
@@ -18,15 +19,14 @@ from wrlconv import model
 class ChipOpenDrumInductor:
     DEFAULT_CHAMFER = primitives.hmils(0.1)
 
-
     class SliceSet:
+
         def __init__(self, layers, inverse):
             self.layers = layers
             self.inverse = inverse
 
         def mesh(self):
             return primitives.slice_connect_nearest(self.layers, self.inverse)
-
 
     @staticmethod
     def make_inductor_cap_shape(body_radius, bevel_height, hole_radius, hole_depth,
@@ -46,8 +46,10 @@ class ChipOpenDrumInductor:
         rounded_bevel_angle = bevel_asin - rounded_bevel_acos
         rounded_bevel_weight = curves.calc_bezier_weight(angle=rounded_bevel_angle) * body_radius
         rounded_bevel_start = np.array([rounded_bevel_weight, 0.0])
-        rounded_bevel_end = np.array([-math.sin(rounded_bevel_acos),
-                                       math.cos(rounded_bevel_acos)]) * rounded_bevel_weight
+        rounded_bevel_end = np.array([
+            -math.sin(rounded_bevel_acos),
+             math.cos(rounded_bevel_acos)
+        ]) * rounded_bevel_weight
 
         # Arc from flat line to the round corner near the wire hole
         hole_corner_y = hole_radius + corner_roundness
@@ -55,99 +57,173 @@ class ChipOpenDrumInductor:
         hole_corner_x = math.cos(hole_corner_asin) * body_radius
         arc_angle = rounded_bevel_acos - hole_corner_asin
         arc_weight = curves.calc_bezier_weight(angle=arc_angle) * body_radius
-        arc_start = np.array([ math.sin(rounded_bevel_acos),
-                              -math.cos(rounded_bevel_acos)]) * arc_weight
-        arc_end = np.array([-math.sin(hole_corner_asin),
-                             math.cos(hole_corner_asin)]) * arc_weight
+        arc_start = np.array([
+             math.sin(rounded_bevel_acos),
+            -math.cos(rounded_bevel_acos)
+        ]) * arc_weight
+        arc_end = np.array([
+            -math.sin(hole_corner_asin),
+             math.cos(hole_corner_asin)
+        ]) * arc_weight
 
         # Round corner between arc and wire hole
         hole_top_y = hole_radius
         hole_top_asin = math.asin(hole_top_y / body_radius)
         hole_top_x = math.cos(hole_top_asin) * body_radius - corner_roundness
-        hole_corner_start = np.array([ math.sin(hole_corner_asin),
-                                      -math.cos(hole_corner_asin)]) * corner_roundness
+        hole_corner_start = np.array([
+             math.sin(hole_corner_asin),
+            -math.cos(hole_corner_asin)
+        ]) * corner_roundness
         hole_corner_end = np.array([corner_roundness, 0.0, 0.0])
         hole_depth_trunc = hole_depth - (body_radius - hole_top_x)
 
         # Flat line
-        shape.append(curves.Line((-flat_line_x, flat_line_y, 0.0),
-                                 ( flat_line_x, flat_line_y, 0.0), line_segments))
+        shape.append(
+            curves.Line(
+                (-flat_line_x, flat_line_y, 0.0), (flat_line_x, flat_line_y, 0.0), line_segments
+            )
+        )
 
         # Corner
-        shape.append(curves.Bezier((flat_line_x, flat_line_y, 0.0),
-                                   (rounded_bevel_start[0], rounded_bevel_start[1], 0.0),
-                                   (rounded_bevel_x, rounded_bevel_y, 0.0),
-                                   (rounded_bevel_end[0], rounded_bevel_end[1], 0.0),
-                                   corner_segments))
+        shape.append(
+            curves.Bezier(
+                (flat_line_x, flat_line_y, 0.0),
+                (rounded_bevel_start[0], rounded_bevel_start[1], 0.0),
+                (rounded_bevel_x, rounded_bevel_y, 0.0),
+                (rounded_bevel_end[0], rounded_bevel_end[1], 0.0),
+                corner_segments
+            )
+        )
 
         # Arc
-        shape.append(curves.Bezier((rounded_bevel_x, rounded_bevel_y, 0.0),
-                                   (arc_start[0], arc_start[1], 0.0),
-                                   (hole_corner_x, hole_corner_y, 0.0),
-                                   (arc_end[0], arc_end[1], 0.0), arc_segments))
+        shape.append(
+            curves.Bezier(
+                (rounded_bevel_x, rounded_bevel_y, 0.0),
+                (arc_start[0], arc_start[1], 0.0),
+                (hole_corner_x, hole_corner_y, 0.0),
+                (arc_end[0], arc_end[1], 0.0),
+                arc_segments
+            )
+        )
 
         # Corner
-        shape.append(curves.Bezier((hole_corner_x, hole_corner_y, 0.0),
-                                   (hole_corner_start[0], hole_corner_start[1], 0.0),
-                                   (hole_top_x, hole_top_y, 0.0),
-                                   (hole_corner_end[0], hole_corner_end[1], 0.0),
-                                   corner_segments))
+        shape.append(
+            curves.Bezier(
+                (hole_corner_x, hole_corner_y, 0.0),
+                (hole_corner_start[0], hole_corner_start[1], 0.0),
+                (hole_top_x, hole_top_y, 0.0),
+                (hole_corner_end[0], hole_corner_end[1], 0.0),
+                corner_segments
+            )
+        )
 
         # Wire hole
-        shape.append(curves.Bezier((hole_top_x, hole_top_y, 0.0),
-                                   (-hole_depth_trunc, 0.0, 0.0),
-                                   (hole_top_x, -hole_top_y, 0.0),
-                                   (-hole_depth_trunc, 0.0, 0.0), arc_segments * 2))
+        shape.append(
+            curves.Bezier(
+                (hole_top_x, hole_top_y, 0.0),
+                (-hole_depth_trunc, 0.0, 0.0),
+                (hole_top_x, -hole_top_y, 0.0),
+                (-hole_depth_trunc, 0.0, 0.0),
+                arc_segments * 2
+            )
+        )
 
         # Mirrored segments: swap start and end, invert Y, than X, than Y
-        shape.append(curves.Bezier((hole_top_x, -hole_top_y, 0.0),
-                                   (hole_corner_end[0], -hole_corner_end[1], 0.0),
-                                   (hole_corner_x, -hole_corner_y, 0.0),
-                                   (hole_corner_start[0], -hole_corner_start[1], 0.0),
-                                   corner_segments))
-        shape.append(curves.Bezier((hole_corner_x, -hole_corner_y, 0.0),
-                                   (arc_end[0], -arc_end[1], 0.0),
-                                   (rounded_bevel_x, -rounded_bevel_y, 0.0),
-                                   (arc_start[0], -arc_start[1], 0.0), arc_segments))
-        shape.append(curves.Bezier((rounded_bevel_x, -rounded_bevel_y, 0.0),
-                                   (rounded_bevel_end[0], -rounded_bevel_end[1], 0.0),
-                                   (flat_line_x, -flat_line_y, 0.0),
-                                   (rounded_bevel_start[0], -rounded_bevel_start[1], 0.0),
-                                   corner_segments))
-        shape.append(curves.Line(( flat_line_x, -flat_line_y, 0.0),
-                                 (-flat_line_x, -flat_line_y, 0.0), line_segments))
-        shape.append(curves.Bezier((-flat_line_x, -flat_line_y, 0.0),
-                                   (-rounded_bevel_start[0], -rounded_bevel_start[1], 0.0),
-                                   (-rounded_bevel_x, -rounded_bevel_y, 0.0),
-                                   (-rounded_bevel_end[0], -rounded_bevel_end[1], 0.0),
-                                   corner_segments))
-        shape.append(curves.Bezier((-rounded_bevel_x, -rounded_bevel_y, 0.0),
-                                   (-arc_start[0], -arc_start[1], 0.0),
-                                   (-hole_corner_x, -hole_corner_y, 0.0),
-                                   (-arc_end[0], -arc_end[1], 0.0), arc_segments))
-        shape.append(curves.Bezier((-hole_corner_x, -hole_corner_y, 0.0),
-                                   (-hole_corner_start[0], -hole_corner_start[1], 0.0),
-                                   (-hole_top_x, -hole_top_y, 0.0),
-                                   (-hole_corner_end[0], -hole_corner_end[1], 0.0),
-                                   corner_segments))
-        shape.append(curves.Bezier((-hole_top_x, -hole_top_y, 0.0),
-                                   (hole_depth_trunc, 0.0, 0.0),
-                                   (-hole_top_x, hole_top_y, 0.0),
-                                   (hole_depth_trunc, 0.0, 0.0), arc_segments * 2))
-        shape.append(curves.Bezier((-hole_top_x, hole_top_y, 0.0),
-                                   (-hole_corner_end[0], hole_corner_end[1], 0.0),
-                                   (-hole_corner_x, hole_corner_y, 0.0),
-                                   (-hole_corner_start[0], hole_corner_start[1], 0.0),
-                                   corner_segments))
-        shape.append(curves.Bezier((-hole_corner_x, hole_corner_y, 0.0),
-                                   (-arc_end[0], arc_end[1], 0.0),
-                                   (-rounded_bevel_x, rounded_bevel_y, 0.0),
-                                   (-arc_start[0], arc_start[1], 0.0), arc_segments))
-        shape.append(curves.Bezier((-rounded_bevel_x, rounded_bevel_y, 0.0),
-                                   (-rounded_bevel_end[0], rounded_bevel_end[1], 0.0),
-                                   (-flat_line_x, flat_line_y, 0.0),
-                                   (-rounded_bevel_start[0], rounded_bevel_start[1], 0.0),
-                                   corner_segments))
+        shape.append(
+            curves.Bezier(
+                (hole_top_x, -hole_top_y, 0.0),
+                (hole_corner_end[0], -hole_corner_end[1], 0.0),
+                (hole_corner_x, -hole_corner_y, 0.0),
+                (hole_corner_start[0], -hole_corner_start[1], 0.0),
+                corner_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (hole_corner_x, -hole_corner_y, 0.0),
+                (arc_end[0], -arc_end[1], 0.0),
+                (rounded_bevel_x, -rounded_bevel_y, 0.0),
+                (arc_start[0], -arc_start[1], 0.0),
+                arc_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (rounded_bevel_x, -rounded_bevel_y, 0.0),
+                (rounded_bevel_end[0], -rounded_bevel_end[1], 0.0),
+                (flat_line_x, -flat_line_y, 0.0),
+                (rounded_bevel_start[0], -rounded_bevel_start[1], 0.0),
+                corner_segments
+            )
+        )
+        shape.append(
+            curves.Line(
+                (flat_line_x, -flat_line_y, 0.0), (-flat_line_x, -flat_line_y, 0.0), line_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-flat_line_x, -flat_line_y, 0.0),
+                (-rounded_bevel_start[0], -rounded_bevel_start[1], 0.0),
+                (-rounded_bevel_x, -rounded_bevel_y, 0.0),
+                (-rounded_bevel_end[0], -rounded_bevel_end[1], 0.0),
+                corner_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-rounded_bevel_x, -rounded_bevel_y, 0.0),
+                (-arc_start[0], -arc_start[1], 0.0),
+                (-hole_corner_x, -hole_corner_y, 0.0),
+                (-arc_end[0], -arc_end[1], 0.0),
+                arc_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-hole_corner_x, -hole_corner_y, 0.0),
+                (-hole_corner_start[0], -hole_corner_start[1], 0.0),
+                (-hole_top_x, -hole_top_y, 0.0),
+                (-hole_corner_end[0], -hole_corner_end[1], 0.0),
+                corner_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-hole_top_x, -hole_top_y, 0.0),
+                (hole_depth_trunc, 0.0, 0.0),
+                (-hole_top_x, hole_top_y, 0.0),
+                (hole_depth_trunc, 0.0, 0.0),
+                arc_segments * 2
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-hole_top_x, hole_top_y, 0.0),
+                (-hole_corner_end[0], hole_corner_end[1], 0.0),
+                (-hole_corner_x, hole_corner_y, 0.0),
+                (-hole_corner_start[0], hole_corner_start[1], 0.0),
+                corner_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-hole_corner_x, hole_corner_y, 0.0),
+                (-arc_end[0], arc_end[1], 0.0),
+                (-rounded_bevel_x, rounded_bevel_y, 0.0),
+                (-arc_start[0], arc_start[1], 0.0),
+                arc_segments
+            )
+        )
+        shape.append(
+            curves.Bezier(
+                (-rounded_bevel_x, rounded_bevel_y, 0.0),
+                (-rounded_bevel_end[0], rounded_bevel_end[1], 0.0),
+                (-flat_line_x, flat_line_y, 0.0),
+                (-rounded_bevel_start[0], rounded_bevel_start[1], 0.0),
+                corner_segments
+            )
+        )
 
         return shape
 
@@ -194,13 +270,17 @@ class ChipOpenDrumInductor:
 
         def select_bottom_points(shape):
             rect = make_bottom_rect(body_radius, disc_bevel_height)
-            return [np.array([*point[:2], 0.0]) for point in shape
-                    if curves.is_point_in_rect(rect, point)]
+            return [
+                np.array([*point[:2], 0.0]) for point in shape
+                if curves.is_point_in_rect(rect, point)
+            ]
 
         def select_contact_points(shape):
             rect = make_left_contact_rect(body_radius, disc_bevel_height)
-            points = [np.array([*point[:2], 0.0]) for point in shape
-                      if curves.is_point_in_rect(rect, point)]
+            points = [
+                np.array([*point[:2], 0.0]) for point in shape
+                if curves.is_point_in_rect(rect, point)
+            ]
             points = sorted(points, key=lambda point: point[1])
 
             first, last = points[0], points[-1]
@@ -246,8 +326,9 @@ class ChipOpenDrumInductor:
         disc_shape_slices.append(primitives.smart_scale(disc_shape, chamfer * 2.0))
         disc_shape_shifts.append(chamfer)
 
-        tube_shape = primitives.make_circle_outline(np.zeros(3), inner_radius + chamfer,
-                                                    circle_segments)
+        tube_shape = primitives.make_circle_outline(
+            np.zeros(3), inner_radius + chamfer, circle_segments
+        )
         tube_shape.reverse()
         tube_shape_slices = [tube_shape]
         tube_shape_shifts = [0.0]
@@ -322,10 +403,12 @@ class ChipOpenDrumInductor:
         for i in range(len(bottom_offsets)):
             offset_h = bottom_offsets[i][0] / 4.0
             offset_v = (chamfer - bottom_offsets[i][1]) / 4.0
-            slices.append(shift_slice(primitives.smart_scale(left_contact, offset_h,
-                                                             left_median), offset_v))
-        interim = shift_slice(primitives.smart_scale(left_contact, chamfer * 2.0,
-                                                     left_median), offset_v)
+            slices.append(
+                shift_slice(primitives.smart_scale(left_contact, offset_h, left_median), offset_v)
+            )
+        interim = shift_slice(
+            primitives.smart_scale(left_contact, chamfer * 2.0, left_median), offset_v
+        )
         slices.append(interim)
         slices.append(shift_slice(make_center_line(interim), offset_v))
         left_contact_mesh = ChipOpenDrumInductor.SliceSet(slices, True).mesh()
@@ -344,21 +427,18 @@ class ChipOpenDrumInductor:
         def calc_wire_to_pin_offset():
             corner_roundness = hole_radius / 2.0
 
-            hole_corner_y = hole_radius + corner_roundness
-            hole_corner_asin = math.asin(hole_corner_y / body_radius)
-
             hole_top_y = hole_radius
             hole_top_asin = math.asin(hole_top_y / body_radius)
             hole_top_x = math.cos(hole_top_asin) * body_radius - corner_roundness
-            hole_corner_start = np.array([ math.sin(hole_corner_asin),
-                                          -math.cos(hole_corner_asin)]) * corner_roundness
-            hole_corner_end = np.array([corner_roundness, 0.0, 0.0])
             hole_depth_trunc = hole_depth - (body_radius - hole_top_x)
 
-            hole_curve = curves.Bezier((hole_top_x, hole_top_y, 0.0),
-                                       (-hole_depth_trunc, 0.0, 0.0),
-                                       (hole_top_x, -hole_top_y, 0.0),
-                                       (-hole_depth_trunc, 0.0, 0.0), 1)
+            hole_curve = curves.Bezier(
+                (hole_top_x, hole_top_y, 0.0),
+                (-hole_depth_trunc, 0.0, 0.0),
+                (hole_top_x, -hole_top_y, 0.0),
+                (-hole_depth_trunc, 0.0, 0.0),
+                1
+            )
             return hole_curve.point(0.5)
 
         winding_height = body_height - disc_thickness * 2.0 - pin_height - wire_radius * 2.0
@@ -410,11 +490,13 @@ class ChipOpenDrumInductor:
             winding_offset_v
         ])
 
-        beg_curve_ab = curves.Bezier(beg_point_a, beg_tension_ab, beg_point_b, beg_tension_ba,
-                                     arc_segments)
+        beg_curve_ab = curves.Bezier(
+            beg_point_a, beg_tension_ab, beg_point_b, beg_tension_ba, arc_segments
+        )
         beg_curve_bc = curves.Line(beg_point_b, beg_point_c, 1)
-        beg_curve_cd = curves.Bezier(beg_point_c, beg_tension_cd, beg_point_d, beg_tension_dc,
-                                     arc_segments * 2)
+        beg_curve_cd = curves.Bezier(
+            beg_point_c, beg_tension_cd, beg_point_d, beg_tension_dc, arc_segments * 2
+        )
 
         beg_points_ab = beg_curve_ab.tessellate()
         beg_points_bc = beg_curve_bc.tessellate()
@@ -457,11 +539,13 @@ class ChipOpenDrumInductor:
             winding_offset_v + winding_height
         ])
 
-        end_curve_dc = curves.Bezier(end_point_d, end_tension_dc, end_point_c, end_tension_cd,
-                                     arc_segments * 2)
+        end_curve_dc = curves.Bezier(
+            end_point_d, end_tension_dc, end_point_c, end_tension_cd, arc_segments * 2
+        )
         end_curve_cb = curves.Line(end_point_c, end_point_b, 1)
-        end_curve_ba = curves.Bezier(end_point_b, end_tension_ba, end_point_a, end_tension_ab,
-                                     arc_segments)
+        end_curve_ba = curves.Bezier(
+            end_point_b, end_tension_ba, end_point_a, end_tension_ab, arc_segments
+        )
 
         end_points_dc = end_curve_dc.tessellate()
         end_points_cb = end_curve_cb.tessellate()
@@ -474,8 +558,7 @@ class ChipOpenDrumInductor:
         path_points[0] = np.array([*path_points[0][:2], path_points[1][2]])
         path_points[-1] = np.array([*path_points[-1][:2], path_points[-2][2]])
 
-        shape_points = primitives.make_circle_outline(np.zeros(3), wire_radius,
-                                                      wire_segments)
+        shape_points = primitives.make_circle_outline(np.zeros(3), wire_radius, wire_segments)
         shape_points.reverse()
         shape_points.append(shape_points[0])
 

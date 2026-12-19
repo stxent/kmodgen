@@ -6,6 +6,7 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import math
+
 import numpy as np
 
 import primitives
@@ -15,6 +16,7 @@ from wrlconv import model
 
 
 class RadialCapacitor:
+
     def __init__(self):
         pass
 
@@ -46,26 +48,30 @@ class RadialCapacitor:
         for i in range(sections):
             direction = 2.0 * math.pi / float(sections) * float(i)
             vector = np.array([math.cos(direction), math.sin(direction), 0.0])
-            first_circle_points.append(center + vector * first_circle_radius
-                + np.array([0.0, 0.0, -depth]))
+            first_circle_points.append(
+                center + vector * first_circle_radius + np.array([0.0, 0.0, -depth])
+            )
             second_circle_points.append(center + vector * second_circle_radius)
 
             direction = 2.0 * math.pi / float(sections) * (float(i) + 0.5)
             vector = np.array([
                 math.cos(direction),
                 math.sin(direction),
-                0.0])
+                0.0
+            ])
             normal = np.array([
                 math.cos(direction + math.pi / 2.0),
                 math.sin(direction + math.pi / 2.0),
-                0.0])
+                0.0
+            ])
             points = [
                 center + vector * cap_radius + normal * section_width / 2.0,
                 center + vector * cap_radius + normal * section_width / 4.0
                     + np.array([0.0, 0.0, -depth]),
                 center + vector * cap_radius - normal * section_width / 4.0
                     + np.array([0.0, 0.0, -depth]),
-                center + vector * cap_radius - normal * section_width / 2.0]
+                center + vector * cap_radius - normal * section_width / 2.0
+            ]
             outer_points.append(points)
             points = [
                 center + vector * body_radius + normal * section_width / 2.0,
@@ -73,7 +79,8 @@ class RadialCapacitor:
                     + np.array([0.0, 0.0, -depth]),
                 center + vector * body_radius - normal * section_width / 4.0
                     + np.array([0.0, 0.0, -depth]),
-                center + vector * body_radius - normal * section_width / 2.0]
+                center + vector * body_radius - normal * section_width / 2.0
+            ]
             body_points.append(points)
 
         edge_points = []
@@ -85,10 +92,12 @@ class RadialCapacitor:
 
             normal_angles = (
                 2.0 * math.pi / float(sections) * (float(i) + 0.5) + math.pi / 2.0,
-                2.0 * math.pi / float(sections) * (float(i) - 0.5) + math.pi / 2.0)
+                2.0 * math.pi / float(sections) * (float(i) - 0.5) + math.pi / 2.0
+            )
             normals = (
                 np.array([math.cos(normal_angles[0]), math.sin(normal_angles[0]), 0.0]),
-                np.array([math.cos(normal_angles[1]), math.sin(normal_angles[1]), 0.0]))
+                np.array([math.cos(normal_angles[1]), math.sin(normal_angles[1]), 0.0])
+            )
 
             points = [v for v in vertices if belongs(angle(v), inner[0], inner[1])]
 
@@ -99,14 +108,16 @@ class RadialCapacitor:
                     and not belongs(angle(seg[1]), outer[0], outer[1])):
                     continue
 
-                intersection = curves.intersect_line_plane(second_circle_points[i],
-                    normals[0], seg[0], seg[1])
+                intersection = curves.intersect_line_plane(
+                    second_circle_points[i], normals[0], seg[0], seg[1]
+                )
                 if intersection is not None:
                     outer_points[i][3] = intersection
                     points.append(intersection)
 
-                intersection = curves.intersect_line_plane(second_circle_points[i],
-                    normals[1], seg[0], seg[1])
+                intersection = curves.intersect_line_plane(
+                    second_circle_points[i], normals[1], seg[0], seg[1]
+                )
                 if intersection is not None:
                     outer_points[rot(i - 1, sections)][0] = intersection
                     points.append(intersection)
@@ -114,8 +125,10 @@ class RadialCapacitor:
             if inner[1] >= inner[0]:
                 points = sorted(points, key=angle)
             else:
-                points = (sorted(filter(lambda x: angle(x) >= 0.0, points), key=angle)
-                    + sorted(filter(lambda x: angle(x) < 0.0, points), key=angle))
+                points = (
+                    sorted(filter(lambda x: angle(x) >= 0.0, points), key=angle) +
+                    sorted(filter(lambda x: angle(x) < 0.0, points), key=angle)
+                )
             edge_points.append(points)
 
         first_circle_point_func = lambda a: rot(a, sections)
@@ -144,18 +157,21 @@ class RadialCapacitor:
                 first_circle_point_func(i + 1),
                 first_circle_point_func(i),
                 outer_point_func(i, 2),
-                outer_point_func(i, 1)])
+                outer_point_func(i, 1)
+            ])
             # Ramp polygons
             geo_polygons.append([
                 second_circle_point_func(i + 1),
                 first_circle_point_func(i + 1),
                 outer_point_func(i, 1),
-                outer_point_func(i, 0)])
+                outer_point_func(i, 0)
+            ])
             geo_polygons.append([
                 first_circle_point_func(i),
                 second_circle_point_func(i),
                 outer_point_func(i, 3),
-                outer_point_func(i, 2)])
+                outer_point_func(i, 2)
+            ])
             # Arc polygons
             geo_polygons.append([second_circle_point_func(i)] + edge_indices(i))
             # Partially visible polygons
@@ -163,22 +179,26 @@ class RadialCapacitor:
                 outer_point_func(i, 0),
                 outer_point_func(i, 1),
                 body_point_func(i, 1),
-                body_point_func(i, 0)])
+                body_point_func(i, 0)
+            ])
             geo_polygons.append([
                 outer_point_func(i, 2),
                 outer_point_func(i, 3),
                 body_point_func(i, 3),
-                body_point_func(i, 2)])
+                body_point_func(i, 2)
+            ])
             geo_polygons.append([
                 outer_point_func(i, 1),
                 outer_point_func(i, 2),
                 body_point_func(i, 2),
-                body_point_func(i, 1)])
+                body_point_func(i, 1)
+            ])
             geo_polygons.append([
                 body_point_func(i, 0),
                 body_point_func(i, 1),
                 body_point_func(i, 2),
-                body_point_func(i, 3)])
+                body_point_func(i, 3)
+            ])
 
         # Generate object
         mesh = model.Mesh()
@@ -202,78 +222,120 @@ class RadialCapacitor:
         # Bottom cap
         if cap_radius is not None:
             if cap_depth is not None:
-                curve.append(curves.Line(
-                    (cap_radius, 0.0, cap_depth - chamfer),
-                    (cap_radius, 0.0, chamfer),
-                    1))
-                curve.append(curves.Line(
-                    (cap_radius, 0.0, chamfer),
-                    (cap_radius + chamfer, 0.0, 0.0),
-                    1))
-                curve.append(curves.Line(
-                    (cap_radius + chamfer, 0.0, 0.0),
-                    (radius - curvature, 0.0, 0.0),
-                    1))
+                curve.append(
+                    curves.Line(
+                        (cap_radius, 0.0, cap_depth - chamfer),
+                        (cap_radius, 0.0, chamfer),
+                        1
+                    )
+                )
+                curve.append(
+                    curves.Line(
+                        (cap_radius, 0.0, chamfer),
+                        (cap_radius + chamfer, 0.0, 0.0),
+                        1
+                    )
+                )
+                curve.append(
+                    curves.Line(
+                        (cap_radius + chamfer, 0.0, 0.0),
+                        (radius - curvature, 0.0, 0.0),
+                        1
+                    )
+                )
             else:
-                curve.append(curves.Line(
-                    (cap_radius, 0.0, 0.0),
-                    (radius - curvature, 0.0, 0.0),
-                    1))
+                curve.append(
+                    curves.Line(
+                        (cap_radius, 0.0, 0.0),
+                        (radius - curvature, 0.0, 0.0),
+                        1
+                    )
+                )
 
         # Plastic
-        curve.append(curves.Bezier(
-            (radius - curvature, 0.0, 0.0),
-            (curvature * weight, 0.0, 0.0),
-            (radius, 0.0, curvature),
-            (0.0, 0.0, -curvature * weight),
-            edge_details))
-        curve.append(curves.Line(
-            (radius, 0.0, curvature),
-            (radius, 0.0, band_offset - curvature * 2.0),
-            1))
-        curve.append(curves.Bezier(
-            (radius, 0.0, band_offset - curvature * 2.0),
-            (0.0, 0.0, curvature),
-            (radius - curvature, 0.0, band_offset),
-            (0.0, 0.0, -curvature),
-            band_details))
-        curve.append(curves.Bezier(
-            (radius - curvature, 0.0, band_offset),
-            (0.0, 0.0, curvature),
-            (radius, 0.0, band_offset + curvature * 2.0),
-            (0.0, 0.0, -curvature),
-            band_details))
-        curve.append(curves.Line(
-            (radius, 0.0, band_offset + curvature * 2.0),
-            (radius, 0.0, height - curvature),
-            1))
-        curve.append(curves.Bezier(
-            (radius, 0.0, height - curvature),
-            (0.0, 0.0, curvature * weight),
-            (radius - curvature, 0.0, height),
-            (curvature * weight, 0.0, 0.0),
-            edge_details))
+        curve.append(
+            curves.Bezier(
+                (radius - curvature, 0.0, 0.0),
+                (curvature * weight, 0.0, 0.0),
+                (radius, 0.0, curvature),
+                (0.0, 0.0, -curvature * weight),
+                edge_details
+            )
+        )
+        curve.append(
+            curves.Line(
+                (radius, 0.0, curvature),
+                (radius, 0.0, band_offset - curvature * 2.0),
+                1
+            )
+        )
+        curve.append(
+            curves.Bezier(
+                (radius, 0.0, band_offset - curvature * 2.0),
+                (0.0, 0.0, curvature),
+                (radius - curvature, 0.0, band_offset),
+                (0.0, 0.0, -curvature),
+                band_details
+            )
+        )
+        curve.append(
+            curves.Bezier(
+                (radius - curvature, 0.0, band_offset),
+                (0.0, 0.0, curvature),
+                (radius, 0.0, band_offset + curvature * 2.0),
+                (0.0, 0.0, -curvature),
+                band_details
+            )
+        )
+        curve.append(
+            curves.Line(
+                (radius, 0.0, band_offset + curvature * 2.0),
+                (radius, 0.0, height - curvature),
+                1
+            )
+        )
+        curve.append(
+            curves.Bezier(
+                (radius, 0.0, height - curvature),
+                (0.0, 0.0, curvature * weight),
+                (radius - curvature, 0.0, height),
+                (curvature * weight, 0.0, 0.0),
+                edge_details
+            )
+        )
 
         # Top cap
         if cap_radius is not None:
             if cap_depth is not None:
-                curve.append(curves.Line(
-                    (radius - curvature, 0.0, height),
-                    (cap_radius + chamfer, 0.0, height),
-                    1))
-                curve.append(curves.Line(
-                    (cap_radius + chamfer, 0.0, height),
-                    (cap_radius, 0.0, height - chamfer),
-                    1))
-                curve.append(curves.Line(
-                    (cap_radius, 0.0, height - chamfer),
-                    (cap_radius, 0.0, height - cap_depth),
-                    1))
+                curve.append(
+                    curves.Line(
+                        (radius - curvature, 0.0, height),
+                        (cap_radius + chamfer, 0.0, height),
+                        1
+                    )
+                )
+                curve.append(
+                    curves.Line(
+                        (cap_radius + chamfer, 0.0, height),
+                        (cap_radius, 0.0, height - chamfer),
+                        1
+                    )
+                )
+                curve.append(
+                    curves.Line(
+                        (cap_radius, 0.0, height - chamfer),
+                        (cap_radius, 0.0, height - cap_depth),
+                        1
+                    )
+                )
             else:
-                curve.append(curves.Line(
-                    (radius - curvature, 0.0, height),
-                    (cap_radius, 0.0, height),
-                    1))
+                curve.append(
+                    curves.Line(
+                        (radius - curvature, 0.0, height),
+                        (cap_radius, 0.0, height),
+                        1
+                    )
+                )
 
         return curve
 
@@ -282,12 +344,15 @@ class RadialCapacitor:
         weight = curves.calc_bezier_weight(angle=math.pi / 2.0)
         curve = []
 
-        curve.append(curves.Bezier(
-            (radius - curvature, 0.0, -height),
-            (curvature * weight, 0.0, 0.0),
-            (radius, 0.0, -height + curvature),
-            (0.0, 0.0, -curvature * weight),
-            edge_details))
+        curve.append(
+            curves.Bezier(
+                (radius - curvature, 0.0, -height),
+                (curvature * weight, 0.0, 0.0),
+                (radius, 0.0, -height + curvature),
+                (0.0, 0.0, -curvature * weight),
+                edge_details
+            )
+        )
         curve.append(curves.Line((radius, 0.0, curvature - height), (radius, 0.0, 0.0), 1))
 
         return curve
@@ -312,7 +377,8 @@ class RadialCapacitor:
                 sections=cap_sections,
                 section_width=cap_section_width,
                 cap_radius=cap_inner_radius,
-                body_radius=cap_outer_radius)
+                body_radius=cap_outer_radius
+            )
         top_cap.appearance().material = RadialCapacitor.mat(materials, 'Top')
         top_cap.ident = name + 'TopCap'
         meshes.append(top_cap)
@@ -323,8 +389,9 @@ class RadialCapacitor:
             body.ident = name + 'Body'
             meshes.append(body)
 
-            mark = geometry.build_rotation_mesh(slices=[slices[-1]] + slices[:2], wrap=False,
-                                                invert=True)
+            mark = geometry.build_rotation_mesh(
+                slices=[slices[-1]] + slices[:2], wrap=False, invert=True
+            )
             mark.appearance().material = RadialCapacitor.mat(materials, 'Mark')
             mark.ident = name + 'Mark'
             meshes.append(mark)

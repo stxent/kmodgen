@@ -12,9 +12,9 @@ import primitives
 
 
 class QFN(exporter.Footprint):
+
     def __init__(self, spec, descriptor):
-        super().__init__(name=descriptor['title'],
-                         description=QFN.describe(descriptor), spec=spec)
+        super().__init__(name=descriptor['title'], description=QFN.describe(descriptor), spec=spec)
 
         heatsink_size = None
         try:
@@ -85,33 +85,50 @@ class QFN(exporter.Footprint):
             dot_mark_x_offset = -max(dot_offset_from_pin, dot_offset_from_body)
             dot_mark_y_offset = top_corner[1] + self.gap + self.thickness * 1.5
             dot_mark_position = np.array([dot_mark_x_offset, dot_mark_y_offset])
-        silkscreen.append(exporter.Circle(dot_mark_position, self.thickness / 2.0,
-                                          self.thickness, True))
+        silkscreen.append(
+            exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
+        )
 
         # Horizontal pads
         y_offset = self.body_size[1] / 2.0 + self.margin
         pad = lambda x: self.pad(False)
         for i in range(self.count[0]):
             x_offset = i * self.pitch - first_pin_offset[0]
-            pads.append(exporter.SmdPad(str(1 + i), pad(i),
-                                        np.array([x_offset, y_offset])))
-            pads.append(exporter.SmdPad(str(1 + i + self.count[0] + self.count[1]), pad(i),
-                                        np.array([-x_offset, -y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + i), pad(i),
+                    np.array([x_offset, y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + i + self.count[0] + self.count[1]), pad(i),
+                    np.array([-x_offset, -y_offset])
+                )
+            )
 
         # Vertical pads
         x_offset = self.body_size[0] / 2.0 + self.margin
         pad = lambda x: self.pad(True)
         for j in range(self.count[1]):
             y_offset = j * self.pitch - first_pin_offset[1]
-            pads.append(exporter.SmdPad(str(1 + j + self.count[0]), pad(j),
-                                        np.array([x_offset, -y_offset])))
-            pads.append(exporter.SmdPad(str(1 + j + 2 * self.count[0] + self.count[1]), pad(j),
-                                        np.array([-x_offset, y_offset])))
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + j + self.count[0]), pad(j), np.array([x_offset, -y_offset])
+                )
+            )
+            pads.append(
+                exporter.SmdPad(
+                    str(1 + j + 2 * self.count[0] + self.count[1]), pad(j),
+                    np.array([-x_offset, y_offset])
+                )
+            )
 
         # Central pad
         if self.heatsink_size is not None:
-            pads.append(exporter.SmdPad(str(sum(self.count) * 2 + 1), self.heatsink_size,
-                                        (0.0, 0.0)))
+            pads.append(
+                exporter.SmdPad(str(sum(self.count) * 2 + 1), self.heatsink_size, (0.0, 0.0))
+            )
 
         process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
         for line in silkscreen_raw:
@@ -135,18 +152,23 @@ class QFN(exporter.Footprint):
         height_str = primitives.round2f(descriptor['body']['size'][2])
         pitch_str = primitives.round2f(descriptor['pins']['pitch'])
         return '{:d} leads, body {:s}x{:s}x{:s} mm, pitch {:s} mm'.format(
-            pin_count, size_str[0], size_str[1], height_str, pitch_str)
+            pin_count, size_str[0], size_str[1], height_str, pitch_str
+        )
 
 
 class DFN(QFN):
     pass
 
+
 class LGA(QFN):
+
     def __init__(self, spec, descriptor):
         super().__init__(spec=spec, descriptor=descriptor)
         self.title = f'LGA-{sum(self.count) * 2}'
 
+
 class OptoPLCC(QFN):
+
     def __init__(self, spec, descriptor):
         super().__init__(spec=spec, descriptor=descriptor)
         self.title = f'PLCC-{sum(self.count) * 2}'

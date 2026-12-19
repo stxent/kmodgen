@@ -7,6 +7,7 @@
 
 import copy
 import math
+
 import numpy as np
 
 import bezier
@@ -777,8 +778,7 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
                 beg_n + i * 8 + (j + 1) % 8,
                 beg_n + (i + 1) * 8 + (j + 1) % 8,
                 beg_n + (i + 1) * 8 + j
-            ]
-            for j in range(0, 8)
+            ] for j in range(0, 8)
         ]
         if i == 2:
             body_faces.extend(face_indices)
@@ -1276,10 +1276,12 @@ def make_sloped_box(size, chamfer, slope, slope_height, edge_resolution, line_re
             edge_attributes=edge_attributes,
             face_attributes=face_attributes
         )
-        return (bezier.patch_to_mesh(body_patch.build()),
-            bezier.patch_to_mesh(footing_patch.build()))
+        return (
+            bezier.patch_to_mesh(body_patch.build()), bezier.patch_to_mesh(footing_patch.build())
+        )
 
     return bezier.patch_to_mesh(body_patch.build())
+
 
 def make_rounded_rect(size, roundness, segments, segments_line=1):
     # pylint: disable=invalid-name
@@ -1289,17 +1291,29 @@ def make_rounded_rect(size, roundness, segments, segments_line=1):
 
     shape = []
     shape.append(curves.Line((-dx + r, dy, 0.0), (dx - r, dy, 0.0), segments_line))
-    shape.append(curves.Bezier((dx - r, dy, 0.0), (rb, 0.0, 0.0),
-                               (dx, dy - r, 0.0), (0.0, rb, 0.0), segments))
+    shape.append(
+        curves.Bezier(
+            (dx - r, dy, 0.0), (rb, 0.0, 0.0), (dx, dy - r, 0.0), (0.0, rb, 0.0), segments
+        )
+    )
     shape.append(curves.Line((dx, dy - r, 0.0), (dx, -dy + r, 0.0), segments_line))
-    shape.append(curves.Bezier((dx, -dy + r, 0.0), (0.0, -rb, 0.0),
-                               (dx - r, -dy, 0.0), (rb, 0.0, 0.0), segments))
+    shape.append(
+        curves.Bezier(
+            (dx, -dy + r, 0.0), (0.0, -rb, 0.0), (dx - r, -dy, 0.0), (rb, 0.0, 0.0), segments
+        )
+    )
     shape.append(curves.Line((dx - r, -dy, 0.0), (-dx + r, -dy, 0.0), segments_line))
-    shape.append(curves.Bezier((-dx + r, -dy, 0.0), (-rb, 0.0, 0.0),
-                               (-dx, -dy + r, 0.0), (0.0, -rb, 0.0), segments))
+    shape.append(
+        curves.Bezier(
+            (-dx + r, -dy, 0.0), (-rb, 0.0, 0.0), (-dx, -dy + r, 0.0), (0.0, -rb, 0.0), segments
+        )
+    )
     shape.append(curves.Line((-dx, -dy + r, 0.0), (-dx, dy - r, 0.0), segments_line))
-    shape.append(curves.Bezier((-dx, dy - r, 0.0), (0.0, rb, 0.0),
-                               (-dx + r, dy, 0.0), (-rb, 0.0, 0.0), segments))
+    shape.append(
+        curves.Bezier(
+            (-dx, dy - r, 0.0), (0.0, rb, 0.0), (-dx + r, dy, 0.0), (-rb, 0.0, 0.0), segments
+        )
+    )
     return shape
 
 
@@ -1313,20 +1327,32 @@ def make_rounded_rect_half(size, rotate, roundness, segments):
     if not rotate:
         dy /= 2.0
         shape.append(curves.Line((0.0, dy, 0.0), (dx - r, dy, 0.0), 1))
-        shape.append(curves.Bezier((dx - r, dy, 0.0), (rb, 0.0, 0.0),
-                                   (dx, dy - r, 0.0), (0.0, rb, 0.0), segments))
+        shape.append(
+            curves.Bezier(
+                (dx - r, dy, 0.0), (rb, 0.0, 0.0), (dx, dy - r, 0.0), (0.0, rb, 0.0), segments
+            )
+        )
         shape.append(curves.Line((dx, dy - r, 0.0), (dx, -dy + r, 0.0), 1))
-        shape.append(curves.Bezier((dx, -dy + r, 0.0), (0.0, -rb, 0.0),
-                                   (dx - r, -dy, 0.0), (rb, 0.0, 0.0), segments))
+        shape.append(
+            curves.Bezier(
+                (dx, -dy + r, 0.0), (0.0, -rb, 0.0), (dx - r, -dy, 0.0), (rb, 0.0, 0.0), segments
+            )
+        )
         shape.append(curves.Line((dx - r, -dy, 0.0), (0.0, -dy, 0.0), 1))
     else:
         dx /= 2.0
         shape.append(curves.Line((-dx, 0.0, 0.0), (-dx, dy - r, 0.0), 1))
-        shape.append(curves.Bezier((-dx, dy - r, 0.0), (0.0, rb, 0.0),
-                                   (-dx + r, dy, 0.0), (-rb, 0.0, 0.0), segments))
+        shape.append(
+            curves.Bezier(
+                (-dx, dy - r, 0.0), (0.0, rb, 0.0), (-dx + r, dy, 0.0), (-rb, 0.0, 0.0), segments
+            )
+        )
         shape.append(curves.Line((-dx + r, dy, 0.0), (dx - r, dy, 0.0), 1))
-        shape.append(curves.Bezier((dx - r, dy, 0.0), (rb, 0.0, 0.0),
-                                   (dx, dy - r, 0.0), (0.0, rb, 0.0), segments))
+        shape.append(
+            curves.Bezier(
+                (dx - r, dy, 0.0), (rb, 0.0, 0.0), (dx, dy - r, 0.0), (0.0, rb, 0.0), segments
+            )
+        )
         shape.append(curves.Line((dx, dy - r, 0.0), (dx, 0.0, 0.0), 1))
     return shape
 
@@ -2084,6 +2110,7 @@ def remove_knots(points):
 
     def index_distance(start, end):
         return end - start + 1 if end > start else len(points) - start + end
+
     def round_index(index):
         return (index + len(points)) % len(points)
 
@@ -2152,8 +2179,9 @@ def remove_knots(points):
                     i = j + 1
             skip = True
 
-            smoothed_points = smooth_corner(smooth_beg, cross_point, smooth_end,
-                                            min(skipped_points, max_smoothing))
+            smoothed_points = smooth_corner(
+                smooth_beg, cross_point, smooth_end, min(skipped_points, max_smoothing)
+            )
             output.extend(smoothed_points)
             continue
 

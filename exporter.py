@@ -8,9 +8,11 @@
 import functools
 import hashlib
 import math
+
 import numpy as np
 
 from wrlconv import curves
+
 
 def make_vector(data, size=None):
     if data is None:
@@ -69,8 +71,10 @@ class Layer:
         return result
 
     def layers(self):
-        layers = [getattr(Layer, attribute) for attribute in dir(Layer) \
-            if not attribute.startswith('__') and isinstance(getattr(Layer, attribute), int)]
+        layers = [
+            getattr(Layer, attribute) for attribute in dir(Layer)
+            if not attribute.startswith('__') and isinstance(getattr(Layer, attribute), int)
+        ]
         result = []
 
         for i in layers:
@@ -99,6 +103,7 @@ class Layer:
 
 
 class Circle:
+
     def __init__(self, position, radius, thickness, fill, part=None, layer=Layer.SILK_FRONT):
         if not isinstance(radius, float):
             raise TypeError()
@@ -121,6 +126,7 @@ class Circle:
 
 
 class Label:
+
     def __init__(self, text, position, thickness, font, layer=Layer.SILK_FRONT):
         if not isinstance(text, str):
             raise TypeError()
@@ -149,8 +155,8 @@ class Label:
 
 
 class String:
-    def __init__(self, text, position, thickness, font, name, layer=Layer.SILK_FRONT,
-                 hidden=False):
+
+    def __init__(self, text, position, thickness, font, name, layer=Layer.SILK_FRONT, hidden=False):
         if not isinstance(text, str):
             raise TypeError()
         if not isinstance(thickness, float):
@@ -187,6 +193,7 @@ class String:
 
 
 class Line:
+
     def __init__(self, start, end, thickness, layer=Layer.SILK_FRONT):
         if not isinstance(thickness, float):
             raise TypeError()
@@ -204,6 +211,7 @@ class Line:
 
 
 class Rect:
+
     def __init__(self, top, bottom, thickness, layer=Layer.SILK_FRONT):
         if not isinstance(thickness, float):
             raise TypeError()
@@ -214,14 +222,22 @@ class Rect:
         bot_converted = make_vector(bottom)
 
         self.lines = (
-            Line((top_converted[0], bot_converted[1]), (bot_converted[0], bot_converted[1]),
-                 thickness, layer),
-            Line((top_converted[0], top_converted[1]), (top_converted[0], bot_converted[1]),
-                 thickness, layer),
-            Line((top_converted[0], top_converted[1]), (bot_converted[0], top_converted[1]),
-                 thickness, layer),
-            Line((bot_converted[0], top_converted[1]), (bot_converted[0], bot_converted[1]),
-                 thickness, layer)
+            Line(
+                (top_converted[0], bot_converted[1]), (bot_converted[0], bot_converted[1]),
+                thickness, layer
+            ),
+            Line(
+                (top_converted[0], top_converted[1]), (top_converted[0], bot_converted[1]),
+                thickness, layer
+            ),
+            Line(
+                (top_converted[0], top_converted[1]), (bot_converted[0], top_converted[1]),
+                thickness, layer
+            ),
+            Line(
+                (bot_converted[0], top_converted[1]), (bot_converted[0], bot_converted[1]),
+                thickness, layer
+            )
         )
 
     def __hash__(self):
@@ -293,18 +309,25 @@ class AbstractPad:
 
 
 class HolePad(AbstractPad):
+
     def __init__(self, number, size, position, diameter, style=AbstractPad.STYLE_CIRCLE):
-        super().__init__(number, size, position, diameter, style, AbstractPad.FAMILY_TH,
-                         AbstractPad.LAYERS_BOTH, AbstractPad.LAYERS_NONE)
+        super().__init__(
+            number, size, position, diameter, style, AbstractPad.FAMILY_TH, AbstractPad.LAYERS_BOTH,
+            AbstractPad.LAYERS_NONE
+        )
 
 
 class SmdPad(AbstractPad):
+
     def __init__(self, number, size, position):
-        super().__init__(number, size, position, 0.0, AbstractPad.STYLE_RECT,
-                         AbstractPad.FAMILY_SMD, AbstractPad.LAYERS_FRONT, AbstractPad.LAYERS_FRONT)
+        super().__init__(
+            number, size, position, 0.0, AbstractPad.STYLE_RECT, AbstractPad.FAMILY_SMD,
+            AbstractPad.LAYERS_FRONT, AbstractPad.LAYERS_FRONT
+        )
 
 
 class Cutout:
+
     def __init__(self, size, position):
         self.size = make_vector(size)
         self.position = make_vector(position)
@@ -334,6 +357,7 @@ class Poly:
 
 
 class Footprint:
+
     def __init__(self, name, description, model=None, spec=None):
         self.name = name
         self.description = None if description is None or description == '' else description
@@ -351,19 +375,24 @@ def collide_line(line, pads, thickness, gap):
     def get_pad_segments(pad):
         segments = []
         pos, offset = pad.position, (pad.size[0] / 2.0, pad.size[1] / 2.0)
-        segments.append(((pos[0] - offset[0], pos[1] - offset[1]),
-            (pos[0] - offset[0], pos[1] + offset[1])))
-        segments.append(((pos[0] + offset[0], pos[1] - offset[1]),
-            (pos[0] + offset[0], pos[1] + offset[1])))
-        segments.append(((pos[0] - offset[0], pos[1] - offset[1]),
-            (pos[0] + offset[0], pos[1] - offset[1])))
-        segments.append(((pos[0] - offset[0], pos[1] + offset[1]),
-            (pos[0] + offset[0], pos[1] + offset[1])))
+        segments.append(
+            ((pos[0] - offset[0], pos[1] - offset[1]), (pos[0] - offset[0], pos[1] + offset[1]))
+        )
+        segments.append(
+            ((pos[0] + offset[0], pos[1] - offset[1]), (pos[0] + offset[0], pos[1] + offset[1]))
+        )
+        segments.append(
+            ((pos[0] - offset[0], pos[1] - offset[1]), (pos[0] + offset[0], pos[1] - offset[1]))
+        )
+        segments.append(
+            ((pos[0] - offset[0], pos[1] + offset[1]), (pos[0] + offset[0], pos[1] + offset[1]))
+        )
         return segments
 
     def shrink_line(line, shrink_start, shrink_end, value):
-        length = math.sqrt(math.pow(line[1][0] - line[0][0], 2.0)
-                           + math.pow(line[1][1] - line[0][1], 2.0))
+        length = math.sqrt(
+            math.pow(line[1][0] - line[0][0], 2.0) + math.pow(line[1][1] - line[0][1], 2.0)
+        )
         x_coef, y_coef = (line[1][0] - line[0][0]) / length, (line[1][1] - line[0][1]) / length
         start, end = line[0], line[1]
         src_angle = math.atan2(end[1] - start[1], end[0] - start[0])
@@ -379,8 +408,10 @@ def collide_line(line, pads, thickness, gap):
         return (start, end)
 
     def pad_rect_func(pad):
-        return ((pad.position[0] - pad.size[0] / 2.0, pad.position[1] - pad.size[1] / 2.0),
-                (pad.position[0] + pad.size[0] / 2.0, pad.position[1] + pad.size[1] / 2.0))
+        return (
+            (pad.position[0] - pad.size[0] / 2.0, pad.position[1] - pad.size[1] / 2.0),
+            (pad.position[0] + pad.size[0] / 2.0, pad.position[1] + pad.size[1] / 2.0)
+        )
 
     def check_point_collisions(point, pads):
         collisions = [curves.is_point_in_rect(pad_rect_func(pad), point) for pad in pads]
@@ -410,8 +441,10 @@ def collide_line(line, pads, thickness, gap):
 
     # Sort crossing points
     def dist_func(point):
-        return math.sqrt(math.pow(point[0] - line.start[0], 2.0)
-                         + math.pow(point[1] - line.start[1], 2.0))
+        return math.sqrt(
+            math.pow(point[0] - line.start[0], 2.0) + math.pow(point[1] - line.start[1], 2.0)
+        )
+
     crosses = sorted(crosses, key=dist_func)
 
     # Generate chunks
@@ -421,8 +454,10 @@ def collide_line(line, pads, thickness, gap):
 
     # Filter chunks by length
     def chunk_length(chunk):
-        return math.sqrt(math.pow(chunk[1][0] - chunk[0][0], 2.0)
-                         + math.pow(chunk[1][1] - chunk[0][1], 2.0))
+        return math.sqrt(
+            math.pow(chunk[1][0] - chunk[0][0], 2.0) + math.pow(chunk[1][1] - chunk[0][1], 2.0)
+        )
+
     chunks = [chunk for chunk in chunks if chunk_length(chunk) >= min_width]
 
     # Exclude chunks intersected with pads
@@ -430,10 +465,13 @@ def collide_line(line, pads, thickness, gap):
 
     # Reduce line width
     def shrink_chunk(chunk):
-        return shrink_line(chunk,
+        return shrink_line(
+            chunk,
             check_point_collisions(chunk[0], pads),
             check_point_collisions(chunk[1], pads),
-            gap + thickness / 2)
+            gap + thickness / 2
+        )
+
     chunks = [shrink_chunk(chunk) for chunk in chunks]
 
     # Remove broken and short lines

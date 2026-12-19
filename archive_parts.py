@@ -6,12 +6,15 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import argparse
+
 import exporter_kicad
+
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('-l', dest='library', help='add footprints to a specified library',
-                        default=None)
+    parser.add_argument(
+        '-l', dest='library', help='add footprints to a specified library', default=None
+    )
     parser.add_argument(dest='files', nargs='*')
     options = parser.parse_args()
 
@@ -26,6 +29,7 @@ def main():
             file.write(library_data.encode('utf-8'))
     else:
         print(library_data)
+
 
 if __name__ == '__main__':
     main()

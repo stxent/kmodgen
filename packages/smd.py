@@ -7,16 +7,17 @@
 
 import copy
 import math
+
 import numpy as np
 
 import bezier
 import primitives
 from packages import generic
-from wrlconv import curves
 from wrlconv import model
 
 
 class Chip(generic.GenericModelFilter):
+
     def __init__(self):
         super().__init__(Chip.PIVOT_BOUNDING_BOX_CENTER)
 
@@ -27,8 +28,8 @@ class DPAK:
     BODY_SLOPE_PIN = np.deg2rad(10.0)
     PIN_SLOPE = np.deg2rad(30.0)
 
-
     class PinDesc:
+
         def __init__(self, pattern, slope=None, descriptor=None):
             if pattern is None and descriptor is None:
                 # Not enough information
@@ -223,13 +224,15 @@ class DPAK:
     def generate_pins(body_size, body_chamfer, pin_count, pin_height, pin_pitch,
                       materials, resolutions, descriptor):
         try:
-            pin_pattern = DPAK.PinDesc.make_pattern(DPAK.BODY_SLOPE_PIN,
-                                                    descriptor['pins']['default'])
+            pin_pattern = DPAK.PinDesc.make_pattern(
+                DPAK.BODY_SLOPE_PIN, descriptor['pins']['default']
+            )
         except KeyError:
             pin_pattern = None
         try:
-            stub_pattern = DPAK.PinDesc.make_pattern(DPAK.BODY_SLOPE_PIN,
-                                                     descriptor['pins']['stub'])
+            stub_pattern = DPAK.PinDesc.make_pattern(
+                DPAK.BODY_SLOPE_PIN, descriptor['pins']['stub']
+            )
         except KeyError:
             stub_pattern = None
 
@@ -287,6 +290,7 @@ class DPAK:
 
     @staticmethod
     def generate_pin_rows(count, size, pitch, patterns, entries):
+
         def make_pin(mesh, position, number):
             pin = model.Mesh(parent=mesh, name='Pin{:d}'.format(number))
             pin.translate([position[0], position[1], 0.0])
@@ -303,8 +307,9 @@ class DPAK:
             if i in entries:
                 entry = entries[i]
                 mesh = patterns[hash(entry)]
-                meshes.append(make_pin(mesh,
-                                       np.array([-x_offset, -(y_offset + entry.planar_offset)]), i))
+                meshes.append(
+                    make_pin(mesh, np.array([-x_offset, -(y_offset + entry.planar_offset)]), i)
+                )
 
         return meshes
 
@@ -353,8 +358,8 @@ class SOT:
     MARK_MARGIN = primitives.hmils(0.4)
     MARK_RADIUS = primitives.hmils(0.2)
 
-
     class PinDesc:
+
         def __init__(self, pattern, slope=None, descriptor=None):
             if pattern is None and descriptor is None:
                 # Not enough information
@@ -383,7 +388,6 @@ class SOT:
             if slope is None or descriptor is None:
                 raise ValueError()
             return cls(None, slope, descriptor)
-
 
     def __init__(self, material='SOT'):
         self.material = material
@@ -577,6 +581,7 @@ class SOT:
 
     @staticmethod
     def generate_pin_rows(count, size, pitch, patterns, entries):
+
         def make_pin(mesh, position, angle, number, swap_xy):
             pin = model.Mesh(parent=mesh, name='Pin{:d}'.format(number))
             if swap_xy:
@@ -599,16 +604,22 @@ class SOT:
             if i + columns in entries:
                 entry = entries[i + columns]
                 mesh = patterns[hash(entry)]
-                meshes.append(make_pin(mesh,
-                                       np.array([x_offset, y_offset + entry.planar_offset]),
-                                       math.pi, i + columns, swap_xy))
+                meshes.append(
+                    make_pin(
+                        mesh, np.array([x_offset, y_offset + entry.planar_offset]), math.pi,
+                        i + columns, swap_xy
+                    )
+                )
 
             if i in entries:
                 entry = entries[i]
                 mesh = patterns[hash(entry)]
-                meshes.append(make_pin(mesh,
-                                       np.array([-x_offset, -(y_offset + entry.planar_offset)]),
-                                       0.0, i, swap_xy))
+                meshes.append(
+                    make_pin(
+                        mesh, np.array([-x_offset, -(y_offset + entry.planar_offset)]), 0.0,
+                        i, swap_xy
+                    )
+                )
 
         return meshes
 
@@ -626,7 +637,6 @@ class SOT:
         except KeyError:
             is_band_inverted = is_pin_flat
 
-        body_chamfer = SOT.BODY_CHAMFER
         body_size = primitives.hmils(descriptor['body']['size'])
         partial_heights = (
             body_size[2] / 2.0 + band_offset,
@@ -669,6 +679,7 @@ class SOT:
 
 
 class SOD(SOT):
+
     def __init__(self):
         super().__init__('SOD')
 

@@ -6,15 +6,20 @@
 # Project is distributed under the terms of the GNU General Public License v3.0
 
 import math
+
 import numpy as np
 
 import bezier
-from wrlconv import curves, model, x3d_export
+from wrlconv import curves
+from wrlconv import model
+from wrlconv import x3d_export
+
 
 def compare_models(source_file, destination_data):
     with open('tests/' + source_file, 'rb') as source:
         source_data = source.read().decode('utf-8')
     return source_data == destination_data
+
 
 def serialize_models(models, path, name):
     full_path = path / name
@@ -22,6 +27,7 @@ def serialize_models(models, path, name):
     with open(full_path, 'rb') as file:
         data = file.read().decode('utf-8')
     return data
+
 
 def verify_models(meshes, destination_path, source_name):
     serialized = serialize_models(meshes, destination_path, source_name)
@@ -488,7 +494,7 @@ class TestBezierObjectCurves:
     def make_bezier_corner():
         x, y, z = 1.0, 1.0, 1.0 # disable=invalid-name
 
-        inner = weight = curves.calc_bezier_weight(angle=math.pi / 2.0)
+        inner = curves.calc_bezier_weight(angle=math.pi / 2.0)
         outer = inner * 1.5
 
         vertices = [
@@ -867,6 +873,7 @@ class TestBezierDebug:
 
 
 class TestBezierHelpers:
+
     def test_shortest_path(self, tmp_path):
         packed_edges = [
             [0, 1, 2, 3, 0], [1, 4], [4, 5, 6, 7], [8, 9]
