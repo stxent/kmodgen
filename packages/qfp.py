@@ -26,6 +26,7 @@ class QFP:
 
     @staticmethod
     def generate_package_pins(pattern, count, size, offset, pitch):
+
         def make_pin(x, y, angle, number): # pylint: disable=invalid-name
             pin = model.Mesh(parent=pattern, name='Pin{:d}'.format(number))
             pin.translate([x, y, 0.0])
@@ -47,10 +48,10 @@ class QFP:
             y_offset = pitch * (i - (count[1] - 1) / 2.0)
             pins.append(
                 make_pin(x_offset, -y_offset, math.pi / 2.0, i + 1 + count[0])
-            )
+            ) # yapf: disable
             pins.append(
                 make_pin(-x_offset, y_offset, -math.pi / 2.0, i + 1 + count[0] * 2 + count[1])
-            )
+            ) # yapf: disable
 
         return pins
 

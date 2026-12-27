@@ -24,6 +24,7 @@ class SOP:
 
     @staticmethod
     def generate_package_pins(pattern, count, size, offset, pitch):
+
         def make_pin(x, y, angle, number): # pylint: disable=invalid-name
             pin = model.Mesh(parent=pattern, name='Pin{:d}'.format(number))
             pin.translate([x, y, 0.0])

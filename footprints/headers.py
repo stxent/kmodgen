@@ -40,7 +40,7 @@ class PinHeader(exporter.Footprint):
         self.pad_size = np.array([
             descriptor['pads']['diameter'],
             descriptor['pads']['diameter']
-        ])
+        ]) # yapf: disable
         self.pad_drill = descriptor['pads']['drill']
 
     def generate(self):
@@ -143,4 +143,4 @@ types = [
     Jumper,
     PinHeader,
     ScrewTerminalBlock
-]
+] # yapf: disable

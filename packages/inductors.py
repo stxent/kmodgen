@@ -46,10 +46,11 @@ class ChipOpenDrumInductor:
         rounded_bevel_angle = bevel_asin - rounded_bevel_acos
         rounded_bevel_weight = curves.calc_bezier_weight(angle=rounded_bevel_angle) * body_radius
         rounded_bevel_start = np.array([rounded_bevel_weight, 0.0])
-        rounded_bevel_end = np.array([
+        rounded_bevel_end_vec = np.array([
             -math.sin(rounded_bevel_acos),
              math.cos(rounded_bevel_acos)
-        ]) * rounded_bevel_weight
+        ]) # yapf: disable
+        rounded_bevel_end = rounded_bevel_end_vec * rounded_bevel_weight
 
         # Arc from flat line to the round corner near the wire hole
         hole_corner_y = hole_radius + corner_roundness
@@ -57,32 +58,37 @@ class ChipOpenDrumInductor:
         hole_corner_x = math.cos(hole_corner_asin) * body_radius
         arc_angle = rounded_bevel_acos - hole_corner_asin
         arc_weight = curves.calc_bezier_weight(angle=arc_angle) * body_radius
-        arc_start = np.array([
+        arc_start_vec = np.array([
              math.sin(rounded_bevel_acos),
             -math.cos(rounded_bevel_acos)
-        ]) * arc_weight
-        arc_end = np.array([
+        ]) # yapf: disable
+        arc_start = arc_start_vec * arc_weight
+        arc_end_vec = np.array([
             -math.sin(hole_corner_asin),
              math.cos(hole_corner_asin)
-        ]) * arc_weight
+        ]) # yapf: disable
+        arc_end = arc_end_vec * arc_weight
 
         # Round corner between arc and wire hole
         hole_top_y = hole_radius
         hole_top_asin = math.asin(hole_top_y / body_radius)
         hole_top_x = math.cos(hole_top_asin) * body_radius - corner_roundness
-        hole_corner_start = np.array([
+        hole_corner_start_vec = np.array([
              math.sin(hole_corner_asin),
             -math.cos(hole_corner_asin)
-        ]) * corner_roundness
+        ]) # yapf: disable
+        hole_corner_start = hole_corner_start_vec * corner_roundness
         hole_corner_end = np.array([corner_roundness, 0.0, 0.0])
         hole_depth_trunc = hole_depth - (body_radius - hole_top_x)
 
         # Flat line
         shape.append(
             curves.Line(
-                (-flat_line_x, flat_line_y, 0.0), (flat_line_x, flat_line_y, 0.0), line_segments
+                (-flat_line_x, flat_line_y, 0.0),
+                (flat_line_x, flat_line_y, 0.0),
+                line_segments
             )
-        )
+        ) # yapf: disable
 
         # Corner
         shape.append(
@@ -93,7 +99,7 @@ class ChipOpenDrumInductor:
                 (rounded_bevel_end[0], rounded_bevel_end[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
 
         # Arc
         shape.append(
@@ -104,7 +110,7 @@ class ChipOpenDrumInductor:
                 (arc_end[0], arc_end[1], 0.0),
                 arc_segments
             )
-        )
+        ) # yapf: disable
 
         # Corner
         shape.append(
@@ -115,7 +121,7 @@ class ChipOpenDrumInductor:
                 (hole_corner_end[0], hole_corner_end[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
 
         # Wire hole
         shape.append(
@@ -126,7 +132,7 @@ class ChipOpenDrumInductor:
                 (-hole_depth_trunc, 0.0, 0.0),
                 arc_segments * 2
             )
-        )
+        ) # yapf: disable
 
         # Mirrored segments: swap start and end, invert Y, than X, than Y
         shape.append(
@@ -137,7 +143,7 @@ class ChipOpenDrumInductor:
                 (hole_corner_start[0], -hole_corner_start[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (hole_corner_x, -hole_corner_y, 0.0),
@@ -146,7 +152,7 @@ class ChipOpenDrumInductor:
                 (arc_start[0], -arc_start[1], 0.0),
                 arc_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (rounded_bevel_x, -rounded_bevel_y, 0.0),
@@ -155,12 +161,14 @@ class ChipOpenDrumInductor:
                 (rounded_bevel_start[0], -rounded_bevel_start[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Line(
-                (flat_line_x, -flat_line_y, 0.0), (-flat_line_x, -flat_line_y, 0.0), line_segments
+                (flat_line_x, -flat_line_y, 0.0),
+                (-flat_line_x, -flat_line_y, 0.0),
+                line_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-flat_line_x, -flat_line_y, 0.0),
@@ -169,7 +177,7 @@ class ChipOpenDrumInductor:
                 (-rounded_bevel_end[0], -rounded_bevel_end[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-rounded_bevel_x, -rounded_bevel_y, 0.0),
@@ -178,7 +186,7 @@ class ChipOpenDrumInductor:
                 (-arc_end[0], -arc_end[1], 0.0),
                 arc_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-hole_corner_x, -hole_corner_y, 0.0),
@@ -187,7 +195,7 @@ class ChipOpenDrumInductor:
                 (-hole_corner_end[0], -hole_corner_end[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-hole_top_x, -hole_top_y, 0.0),
@@ -196,7 +204,7 @@ class ChipOpenDrumInductor:
                 (hole_depth_trunc, 0.0, 0.0),
                 arc_segments * 2
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-hole_top_x, hole_top_y, 0.0),
@@ -205,7 +213,7 @@ class ChipOpenDrumInductor:
                 (-hole_corner_start[0], hole_corner_start[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-hole_corner_x, hole_corner_y, 0.0),
@@ -214,7 +222,7 @@ class ChipOpenDrumInductor:
                 (-arc_start[0], arc_start[1], 0.0),
                 arc_segments
             )
-        )
+        ) # yapf: disable
         shape.append(
             curves.Bezier(
                 (-rounded_bevel_x, rounded_bevel_y, 0.0),
@@ -223,7 +231,7 @@ class ChipOpenDrumInductor:
                 (-rounded_bevel_start[0], rounded_bevel_start[1], 0.0),
                 corner_segments
             )
-        )
+        ) # yapf: disable
 
         return shape
 
@@ -241,7 +249,7 @@ class ChipOpenDrumInductor:
             return [
                 np.array([x_median, -y_size / 3.0, 0.0]),
                 np.array([x_median,  y_size / 3.0, 0.0])
-            ]
+            ] # yapf: disable
 
         def make_center_hex(outer_radius, chamfer):
             radius = (outer_radius + chamfer * 2.0) / (math.sqrt(3.0) / 2.0)
@@ -252,7 +260,7 @@ class ChipOpenDrumInductor:
                     math.cos(angle) * radius,
                     math.sin(angle) * radius,
                     0.0
-                ])
+                ]) # yapf: disable
                 output.append(point)
             return output
 
@@ -438,7 +446,7 @@ class ChipOpenDrumInductor:
                 (hole_top_x, -hole_top_y, 0.0),
                 (-hole_depth_trunc, 0.0, 0.0),
                 1
-            )
+            ) # yapf: disable
             return hole_curve.point(0.5)
 
         winding_height = body_height - disc_thickness * 2.0 - pin_height - wire_radius * 2.0
@@ -464,31 +472,31 @@ class ChipOpenDrumInductor:
             hole_edge_point[0],
             0.0,
             (pin_height + chamfer) / 2.0
-        ])
+        ]) # yapf: disable
         beg_tension_ab = np.array([tension_ab_ba_weight, 0.0, 0.0])
         beg_tension_ba = np.array([0.0, 0.0, -tension_ab_ba_weight])
         beg_point_b = np.array([
             hole_edge_point[0] + wire_radius * 2.0,
             0.0,
             (pin_height + chamfer) / 2.0 + wire_radius * 2.0
-        ])
+        ]) # yapf: disable
 
         beg_point_c = np.array([
             hole_edge_point[0] + wire_radius * 2.0,
             0.0,
             pin_height + disc_thickness - wire_radius
-        ])
+        ]) # yapf: disable
         beg_tension_cd = np.array([0.0, 0.0, wire_radius * 3.0])
         beg_tension_dc = np.array([
             math.sin(beg_angle) * wire_roundness,
             -math.cos(beg_angle) * wire_roundness,
             0.0
-        ])
+        ]) # yapf: disable
         beg_point_d = np.array([
             math.cos(beg_angle) * (winding_radius + wire_radius),
             math.sin(beg_angle) * (winding_radius + wire_radius),
             winding_offset_v
-        ])
+        ]) # yapf: disable
 
         beg_curve_ab = curves.Bezier(
             beg_point_a, beg_tension_ab, beg_point_b, beg_tension_ba, arc_segments
@@ -513,7 +521,7 @@ class ChipOpenDrumInductor:
                 math.cos(winding_current_angle) * (winding_radius + wire_radius),
                 math.sin(winding_current_angle) * (winding_radius + wire_radius),
                 winding_current_v
-            ])
+            ]) # yapf: disable
             winding_current_angle += winding_step_ang
             winding_current_v += winding_step_v
             winding_points.append(position)
@@ -532,12 +540,12 @@ class ChipOpenDrumInductor:
             -math.sin(end_angle) * wire_roundness,
             math.cos(end_angle) * wire_roundness,
             0.0
-        ])
+        ]) # yapf: disable
         end_point_d = np.array([
             math.cos(end_angle) * (winding_radius + wire_radius),
             math.sin(end_angle) * (winding_radius + wire_radius),
             winding_offset_v + winding_height
-        ])
+        ]) # yapf: disable
 
         end_curve_dc = curves.Bezier(
             end_point_d, end_tension_dc, end_point_c, end_tension_cd, arc_segments * 2
@@ -633,7 +641,7 @@ class ChipShieldedInductor:
                 pin_size[0] + ChipShieldedInductor.BODY_CHAMFER * 2.0,
                 pin_size[1] + ChipShieldedInductor.BODY_CHAMFER * 2.0,
                 max(pin_thickness * 1.5, ChipShieldedInductor.BODY_CHAMFER * 3.0)
-            ])
+            ]) # yapf: disable
 
         body_roundness = ChipShieldedInductor.BODY_CHAMFER * 4.0
         body_chamfer = ChipShieldedInductor.BODY_CHAMFER
@@ -682,4 +690,4 @@ class ChipShieldedInductor:
 types = [
     ChipOpenDrumInductor,
     ChipShieldedInductor
-]
+] # yapf: disable

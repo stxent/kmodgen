@@ -36,6 +36,7 @@ def round2f(value):
 
 
 class AsymmetricBezierQuad(curves.BezierQuad):
+
     def __init__(self, a, b, c, d, resolution, inversion=False): # pylint: disable=invalid-name
         self.swap = False
 
@@ -100,6 +101,7 @@ class AsymmetricBezierQuad(curves.BezierQuad):
 
 
 class AsymmetricBezierTri(curves.BezierTri):
+
     def __init__(self, a, b, c, mean, resolution, inversion=False): # pylint: disable=invalid-name
         if isinstance(resolution, int):
             resolution_a = resolution_b = resolution
@@ -152,7 +154,7 @@ class AsymmetricBezierTri(curves.BezierTri):
                     point_abc[self.mapping[0]],
                     point_abc[self.mapping[1]],
                     point_abc[self.mapping[2]]
-                )
+                ) # yapf: disable
                 current.append(self.interpolate(*point_uvw))
             slices.append(current)
 
@@ -160,6 +162,7 @@ class AsymmetricBezierTri(curves.BezierTri):
 
 
 class CircularBezierQuad(curves.BezierQuad):
+
     def __init__(self, a, b, c, d, resolution, inversion=False): # pylint: disable=invalid-name
         super().__init__(a, b, c, d, resolution, inversion)
 
@@ -284,7 +287,7 @@ def make_hollow_plane(points, controls, hollow_offset, hollow_radius,
         hollow_center - dir_v * hollow_radius,
         hollow_center + dir_u * hollow_radius,
         hollow_center + dir_v * hollow_radius
-    ]
+    ] # yapf: disable
     hollow_vecs = [point - points[i] for i, point in enumerate(hollow_points)]
 
     cross_01 = curves.get_closest_point(hollow_points[0], dir_v, hollow_points[1], dir_u)
@@ -390,14 +393,14 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
         np.array([-x,  y, -z]),
         np.array([-x, -y, -z]),
         np.array([ x, -y, -z])
-    ]
+    ] # yapf: disable
 
     edges = [
         # Top
         [0, 1, 2, 3, 0],
         # Bottom
         [4, 5, 6, 7, 4]
-    ]
+    ] # yapf: disable
     edge_attributes = {
         (0, 1): {bezier.RESOLUTION: resolutions[0]},
         (1, 2): {bezier.RESOLUTION: resolutions[1]},
@@ -407,7 +410,7 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
         (5, 6): {bezier.RESOLUTION: resolutions[1]},
         (6, 7): {bezier.RESOLUTION: resolutions[0]},
         (7, 4): {bezier.RESOLUTION: resolutions[1]}
-    }
+    } # yapf: disable
 
     faces = []
     face_attributes = {}
@@ -422,7 +425,7 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
             np.array([-x - band_size,  y + band_size, band_offset]),
             np.array([-x - band_size, -y - band_size, band_offset]),
             np.array([ x + band_size, -y - band_size, band_offset])
-        ])
+        ]) # yapf: disable
         edges.extend([
             # Middle
             [8, 9, 10, 11, 8],
@@ -436,7 +439,7 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
             [9, 5],
             [10, 6],
             [11, 7]
-        ])
+        ]) # yapf: disable
         edge_attributes.update({
             # Middle
             ( 8,  9): {bezier.RESOLUTION: resolutions[0]},
@@ -453,7 +456,7 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
             ( 9,  5): {bezier.RESOLUTION: resolutions[2]},
             (10,  6): {bezier.RESOLUTION: resolutions[2]},
             (11,  7): {bezier.RESOLUTION: resolutions[2]}
-        })
+        }) # yapf: disable
         faces.extend([
             # Sides, upper half
             [8, 9, 1, 0],
@@ -465,7 +468,7 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
             [5, 6, 10, 9],
             [6, 7, 11, 10],
             [7, 4, 8, 11]
-        ])
+        ]) # yapf: disable
     else:
         edges.extend([
             # Sides
@@ -473,21 +476,21 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
             [1, 5],
             [2, 6],
             [3, 7]
-        ])
+        ]) # yapf: disable
         edge_attributes.update({
             # Middle
             (0, 4): {bezier.RESOLUTION: resolutions[2]},
             (1, 5): {bezier.RESOLUTION: resolutions[2]},
             (2, 6): {bezier.RESOLUTION: resolutions[2]},
             (3, 7): {bezier.RESOLUTION: resolutions[2]}
-        })
+        }) # yapf: disable
         faces.extend([
             # Sides
             [4, 5, 1, 0],
             [5, 6, 2, 1],
             [6, 7, 3, 2],
             [7, 4, 0, 3]
-        ])
+        ]) # yapf: disable
 
     if border_size is not None and border_size:
         top_start = len(vertices)
@@ -496,7 +499,7 @@ def make_box_with_mark(size, chamfer, edge_resolution, line_resolution, plane_re
             np.array([-x + border_size,  y - border_size, z]),
             np.array([-x + border_size, -y + border_size, z]),
             np.array([ x - border_size, -y + border_size, z])
-        ])
+        ]) # yapf: disable
         edges.append(list(range(top_start, top_start + 4)) + [top_start])
         faces.append(list(range(top_start, top_start + 4)))
         for i in range(4):
@@ -574,7 +577,7 @@ def make_box_with_plinth(size, band_size, band_offset, cutout_length, cutout_hei
         np.array([ x - cutout_length, -y, 0.0]),
         np.array([-x + cutout_length, -y, 0.0]),
         np.array([-x + cutout_length,  y, 0.0])
-    ]
+    ] # yapf: disable
     edge_attributes = {
         ( 8, 11): {bezier.INVERSION: True},
         (12, 15): {bezier.INVERSION: True},
@@ -587,7 +590,7 @@ def make_box_with_plinth(size, band_size, band_offset, cutout_length, cutout_hei
         (11, 12): {bezier.RESOLUTION: top_resolution},
         (16, 19): {bezier.RESOLUTION: top_resolution},
         (17, 18): {bezier.RESOLUTION: top_resolution}
-    }
+    } # yapf: disable
     faces = [
         # Top
         [3, 2, 1, 0],
@@ -602,7 +605,7 @@ def make_box_with_plinth(size, band_size, band_offset, cutout_length, cutout_hei
         # Bottom sides
         [8, 11, 17, 16], [12, 15, 19, 18],
         [16, 19, 15, 8], [18, 17, 11, 12]
-    ]
+    ] # yapf: disable
 
     body = bezier.BezierObject(
         vertices=vertices,
@@ -632,7 +635,7 @@ def make_chip_lead_cap(size, chamfer, inversion, edge_resolution, line_resolutio
         np.array([-x,  y, z]),
         np.array([-x, -y, z]),
         np.array([ x, -y, z])
-    ]
+    ] # yapf: disable
 
     edges = []
     faces = []
@@ -694,7 +697,7 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
             np.array([x,     -y, -z + r]),
             np.array([x,     -y,  z - r]),
             np.array([x, -y + r,      z])
-        ]
+        ] # yapf: disable
 
     def make_plane_vertices(x, y, z, r): # pylint: disable=invalid-name
         return [
@@ -702,7 +705,7 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
             np.array([x,  y - r, -z + r]),
             np.array([x, -y + r, -z + r]),
             np.array([x, -y + r,  z - r])
-        ]
+        ] # yapf: disable
 
     def make_controls(_1, _2, r, n): # pylint: disable=invalid-name
         w = r * curves.calc_bezier_weight(angle=math.pi / 2.0)
@@ -715,7 +718,7 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
             n + 5: {bezier.TENSION: {n + 4: np.array([0.0, 0.0,  -w])}},
             n + 6: {bezier.TENSION: {n + 7: np.array([0.0, 0.0,   w])}},
             n + 7: {bezier.TENSION: {n + 6: np.array([0.0,  -w, 0.0])}},
-        }
+        } # yapf: disable
 
     vertices = []
     vertex_attributes = {}
@@ -739,10 +742,7 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
 
     for i in range(2, 4):
         for j in range(8):
-            vertex_attributes[beg_n + i * 8 + j].update({
-                bezier.RESOLUTION: 1,
-                bezier.CHAMFER: 0.0
-            })
+            vertex_attributes[beg_n + i * 8 + j].update({bezier.RESOLUTION: 1, bezier.CHAMFER: 0.0})
 
     edges = []
     edge_attributes = {}
@@ -779,7 +779,7 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
                 beg_n + (i + 1) * 8 + (j + 1) % 8,
                 beg_n + (i + 1) * 8 + j
             ] for j in range(0, 8)
-        ]
+        ] # yapf: disable
         if i == 2:
             body_faces.extend(face_indices)
         else:
@@ -798,13 +798,13 @@ def make_chip(body_size, lead_size, body_chamfer, lead_chamfer,
             beg_n + ((i + 1) % 4) * 2,
             beg_n + i * 2 + 1,
             i
-        ])
+        ]) # yapf: disable
         lead_faces.append([
             len(vertices) - 1 - (i + 1) % 4,
             end_n - 1 - ((i + 1) % 4) * 2,
             end_n - 2 - i * 2,
             len(vertices) - 1 - i
-        ])
+        ]) # yapf: disable
     lead_faces.append(list(range(beg_n - 1, -1, -1)))
     lead_faces.append(list(range(end_n, len(vertices))))
 
@@ -850,7 +850,6 @@ def make_chip_shunt(length, width, thickness, clearance, lead_length, active_wid
     slope_tension = np.array([slope_length, 0.0, 0.0]) * weight
 
     y_lead = width / 2.0
-    y_body = active_width / 2.0 # Unused
     x_lead_start = length / 2.0
     z_lead_start = thickness / 2.0
     x_slope_start = length / 2.0 - lead_length
@@ -866,7 +865,7 @@ def make_chip_shunt(length, width, thickness, clearance, lead_length, active_wid
             np.array([ x,  y, z - t]),
             np.array([ x, -y, z - t]),
             np.array([ x, -y, z + t])
-        ]
+        ] # yapf: disable
 
     vertices = \
         make_vertex_group(x_lead_start, y_lead, z_lead_start, thickness / 2.0) + \
@@ -899,14 +898,14 @@ def make_chip_shunt(length, width, thickness, clearance, lead_length, active_wid
     edge_attributes = {}
     edge_attributes.update({
         (4 + i, 8 + i): {bezier.RESOLUTION: slope_resolution} for i in range(4)
-    })
+    }) # yapf: disable
     edge_attributes.update({
         (20 + i, 24 + i): {bezier.RESOLUTION: slope_resolution} for i in range(4)
-    })
+    }) # yapf: disable
     lead_edge_attributes = copy.deepcopy(edge_attributes)
     lead_edge_attributes.update({
         (12 + i, 16 + i): {bezier.HIDDEN: True} for i in range(4)
-    })
+    }) # yapf: disable
 
     lead_faces = [[3, 2, 1, 0], [28, 29, 30, 31]]
     body_faces = []
@@ -990,7 +989,7 @@ def make_carved_box(size, niche_size, chamfer, roundness, edge_resolution, line_
         np.array([-x + niche_depth,  niche_width_half, -z]),
         np.array([              -x,  niche_width_half, -z]),
         np.array([              -x,                 y, -z])
-    ]
+    ] # yapf: disable
     vertex_attributes = {
         0:  {bezier.CHAMFER: { 1: r,  3: r}},
         1:  {bezier.CHAMFER: { 2: r,  0: r}},
@@ -1005,7 +1004,7 @@ def make_carved_box(size, niche_size, chamfer, roundness, edge_resolution, line_
         6:  {bezier.INVERSION: True},
         9:  {bezier.INVERSION: True},
         10: {bezier.INVERSION: True}
-    }
+    } # yapf: disable
     edge_attributes = {
         ( 4,  5): {bezier.INVERSION: True},
         ( 5,  6): {bezier.INVERSION: True},
@@ -1017,7 +1016,7 @@ def make_carved_box(size, niche_size, chamfer, roundness, edge_resolution, line_
         ( 6, 15): {bezier.INVERSION: True},
         ( 9, 20): {bezier.INVERSION: True},
         (10, 21): {bezier.INVERSION: True}
-    }
+    } # yapf: disable
     faces = [
         # Top
         [3, 2, 1, 0],
@@ -1034,7 +1033,7 @@ def make_carved_box(size, niche_size, chamfer, roundness, edge_resolution, line_
         [4, 5, 14, 13], [16, 15, 6, 7], [5, 6, 15, 14],
         [11, 10, 9, 8],
         [21, 20, 9, 10], [8, 9, 20, 19], [10, 11, 22, 21]
-    ]
+    ] # yapf: disable
 
     body = bezier.BezierObject(
         vertices=vertices,
@@ -1111,7 +1110,7 @@ def make_rounded_box(size, roundness, chamfer, edge_resolution, line_resolution,
         np.array([-x + r,     -y, -z]),
         np.array([ x - r,     -y, -z]),
         np.array([     x, -y + r, -z])
-    ]
+    ] # yapf: disable
     faces = [
         # Top
         [0, 1, 2, 3],
@@ -1201,7 +1200,7 @@ def make_sloped_box(size, chamfer, slope, slope_height, edge_resolution, line_re
         np.array([-x, y_slope, z]),
         np.array([-x, -y, z]),
         np.array([ x, -y, z])
-    ]
+    ] # yapf: disable
 
     body_faces = []
     footing_faces = []
@@ -1220,13 +1219,11 @@ def make_sloped_box(size, chamfer, slope, slope_height, edge_resolution, line_re
             np.array([xn + footing_offset[0], yp + footing_offset[1], -z]),
             np.array([xn + footing_offset[0], yn + footing_offset[1], -z]),
             np.array([xp + footing_offset[0], yn + footing_offset[1], -z])
-        ])
+        ]) # yapf: disable
 
         footing_faces.append(list(range(top_start + 3, top_start - 1, -1)))
         for i in range(4):
-            edge_attributes[(i, top_start + i)] = {
-                bezier.RESOLUTION: plane_resolution
-            }
+            edge_attributes[(i, top_start + i)] = {bezier.RESOLUTION: plane_resolution}
             edge_attributes[tuple(sorted((top_start + i, top_start + (i + 1) % 4)))] = {
                 bezier.RESOLUTION: plane_resolution
             }
@@ -1249,7 +1246,7 @@ def make_sloped_box(size, chamfer, slope, slope_height, edge_resolution, line_re
         [10, 11, 12, 13],
         [9, 12, 11], [10, 13, 8],
         [5, 6, 12, 9], [8, 13, 7, 4]
-    ])
+    ]) # yapf: disable
 
     body_patch = bezier.BezierObject(
         vertices=vertices,
@@ -1438,7 +1435,7 @@ def make_bent_fork_pin_mesh(width, height, length, thickness, top_roundness, bot
         np.array([0.0,                  -y,     z]),
         np.array([0.0,                  -y, z - t]),
         np.array([0.0, -cutout_width / 2.0, z - t])
-    ]
+    ] # yapf: disable
     vertex_attributes = {
         # Bottom Bezier corner
         4:  {bezier.TENSION: { 8: np.array([(r_bot[0] - t) * weight, 0.0, 0.0])}},
@@ -1479,7 +1476,7 @@ def make_bent_fork_pin_mesh(width, height, length, thickness, top_roundness, bot
         37: {bezier.DISCARD: True},
         38: {bezier.DISCARD: True},
         39: {bezier.DISCARD: True}
-    }
+    } # yapf: disable
     edges = [
         # Bottom
         [0, 1, 2, 3, 0],
@@ -1502,7 +1499,7 @@ def make_bent_fork_pin_mesh(width, height, length, thickness, top_roundness, bot
         # Unconnected ends
         [32, 33, 34, 35, 32], [36, 37, 38, 39, 36],
         [24, 32], [25, 33], [26, 34], [27, 35], [28, 36], [29, 37], [30, 38], [31, 39]
-    ]
+    ] # yapf: disable
     edge_attributes = {
         # Bottom corner
         ( 4,  8): {bezier.RESOLUTION: slope_resolution},
@@ -1525,7 +1522,7 @@ def make_bent_fork_pin_mesh(width, height, length, thickness, top_roundness, bot
         (21, 29): {bezier.RESOLUTION: edge_resolution},
         (22, 30): {bezier.RESOLUTION: edge_resolution},
         (23, 31): {bezier.RESOLUTION: edge_resolution}
-    }
+    } # yapf: disable
     faces = [
         # Bottom side
         [0, 1, 2, 3],
@@ -1544,7 +1541,7 @@ def make_bent_fork_pin_mesh(width, height, length, thickness, top_roundness, bot
         # Top corners
         [24, 25, 17, 16], [25, 26, 18, 17], [26, 27, 19, 18], [27, 24, 16, 19],
         [28, 29, 21, 20], [29, 30, 22, 21], [30, 31, 23, 22], [31, 28, 20, 23]
-    ]
+    ] # yapf: disable
 
     body = bezier.BezierObject(
         vertices=vertices,
@@ -1622,7 +1619,7 @@ def make_bent_pin_mesh(width, height, length, thickness, top_roundness, bottom_r
         np.array([0.0,  y,     z]),
         np.array([0.0, -y,     z]),
         np.array([0.0, -y, z - t])
-    ]
+    ] # yapf: disable
     vertex_attributes = {
         # Bottom Bezier corner
         4:  {bezier.TENSION: { 8: np.array([(r_bot[0] - t) * weight, 0.0, 0.0])}},
@@ -1649,7 +1646,7 @@ def make_bent_pin_mesh(width, height, length, thickness, top_roundness, bottom_r
         21: {bezier.DISCARD: True},
         22: {bezier.DISCARD: True},
         23: {bezier.DISCARD: True}
-    }
+    } # yapf: disable
     edges = [
         # Bottom
         [0, 1, 2, 3, 0],
@@ -1670,7 +1667,7 @@ def make_bent_pin_mesh(width, height, length, thickness, top_roundness, bottom_r
         # Unconnected end
         [20, 21, 22, 23, 20],
         [16, 20], [17, 21], [18, 22], [19, 23]
-    ]
+    ] # yapf: disable
     edge_attributes = {
         # Bottom corner
         ( 4,  8): {bezier.RESOLUTION: slope_resolution},
@@ -1683,7 +1680,7 @@ def make_bent_pin_mesh(width, height, length, thickness, top_roundness, bottom_r
         (13, 17): {bezier.RESOLUTION: slope_resolution},
         (14, 18): {bezier.RESOLUTION: slope_resolution},
         (15, 19): {bezier.RESOLUTION: slope_resolution}
-    }
+    } # yapf: disable
     faces = [
         # Bottom side
         [0, 1, 2, 3],
@@ -1695,7 +1692,7 @@ def make_bent_pin_mesh(width, height, length, thickness, top_roundness, bottom_r
         [12, 13, 9, 8], [13, 14, 10, 9], [14, 15, 11, 10], [15, 12, 8, 11],
         # Top
         [16, 17, 13, 12], [17, 18, 14, 13], [18, 19, 15, 14], [19, 16, 12, 15]
-    ]
+    ] # yapf: disable
 
     body = bezier.BezierObject(
         vertices=vertices,
@@ -1735,10 +1732,12 @@ def make_flat_pin_mesh(pin_shape_size, pin_height, pin_length, end_slope,
 
     vertices = []
     for i, pos in enumerate(x_pos):
+        # yapf: disable
         vertices.append(np.array([pos - xz_off[i][0],  width, z_pos[i] - xz_off[i][1]]))
         vertices.append(np.array([pos + xz_off[i][0],  width, z_pos[i] + xz_off[i][1]]))
         vertices.append(np.array([pos + xz_off[i][0], -width, z_pos[i] + xz_off[i][1]]))
         vertices.append(np.array([pos - xz_off[i][0], -width, z_pos[i] - xz_off[i][1]]))
+        # yapf: enable
 
     vertex_attributes = {
         4:  {bezier.TENSION: { 8: np.array([-weight, 0.0, 0.0])}},
@@ -1754,7 +1753,7 @@ def make_flat_pin_mesh(pin_shape_size, pin_height, pin_length, end_slope,
         13: {bezier.DISCARD: True},
         14: {bezier.DISCARD: True},
         15: {bezier.DISCARD: True}
-    }
+    } # yapf: disable
 
     edges = []
     for i in range(len(x_pos)):
@@ -1767,7 +1766,7 @@ def make_flat_pin_mesh(pin_shape_size, pin_height, pin_length, end_slope,
         (5,  9): {bezier.RESOLUTION: slope_resolution},
         (6, 10): {bezier.RESOLUTION: slope_resolution},
         (7, 11): {bezier.RESOLUTION: slope_resolution}
-    }
+    } # yapf: disable
 
     faces = [[0, 1, 2, 3]]
     for i in range(len(x_pos) - 2):
@@ -1844,10 +1843,12 @@ def make_pin_mesh(pin_shape_size, pin_height, pin_length, pin_slope, end_slope,
 
     vertices = []
     for i, pos in enumerate(x_pos):
+        # yapf: disable
         vertices.append(np.array([pos - xz_off[i][0],  width, z_pos[i] - xz_off[i][1]]))
         vertices.append(np.array([pos + xz_off[i][0],  width, z_pos[i] + xz_off[i][1]]))
         vertices.append(np.array([pos + xz_off[i][0], -width, z_pos[i] + xz_off[i][1]]))
         vertices.append(np.array([pos - xz_off[i][0], -width, z_pos[i] - xz_off[i][1]]))
+        # yapf: enable
 
     slope_vec = np.array([x_pos[3] - x_pos[2], 0.0, z_pos[3] - z_pos[2]])
     dir_vec = np.array([1.0, 0.0, 0.0])
@@ -1891,7 +1892,7 @@ def make_pin_mesh(pin_shape_size, pin_height, pin_length, pin_slope, end_slope,
         25: {bezier.DISCARD: True},
         26: {bezier.DISCARD: True},
         27: {bezier.DISCARD: True}
-    }
+    } # yapf: disable
 
     edges = []
     for i in range(len(x_pos)):
@@ -1909,7 +1910,7 @@ def make_pin_mesh(pin_shape_size, pin_height, pin_length, pin_slope, end_slope,
         (13, 17): {bezier.RESOLUTION: slope_resolution},
         (14, 18): {bezier.RESOLUTION: slope_resolution},
         (15, 19): {bezier.RESOLUTION: slope_resolution}
-    }
+    } # yapf: disable
 
     faces = [[0, 1, 2, 3]]
     for i in range(len(x_pos) - 2):
@@ -1948,10 +1949,12 @@ def make_pin_stub(pin_shape_size, pin_length, pin_offset, end_slope,
 
     vertices = []
     for i, pos in enumerate(x_pos):
+        # yapf: disable
         vertices.append(np.array([pos - xz_off[i][0],  width, pin_offset - xz_off[i][1]]))
         vertices.append(np.array([pos + xz_off[i][0],  width, pin_offset + xz_off[i][1]]))
         vertices.append(np.array([pos + xz_off[i][0], -width, pin_offset + xz_off[i][1]]))
         vertices.append(np.array([pos - xz_off[i][0], -width, pin_offset - xz_off[i][1]]))
+        # yapf: enable
     vertex_attributes = {i: {bezier.DISCARD: True} for i in range(8, 12)}
 
     edges = []
@@ -2010,7 +2013,7 @@ def slice_connect_direct(slices, inversion):
                 (i + 1) * number + j,
                 (i + 1) * number + j + 1,
                 i * number + j + 1
-            ]
+            ] # yapf: disable
             if inversion:
                 poly.reverse()
             mesh.geo_polygons.append(poly)
@@ -2048,7 +2051,7 @@ def slice_connect_nearest(slices, inversion, closed=True):
                             start_offset + j,
                             slice_offset + nearest_0,
                             slice_offset + nearest_0 + 1
-                        ]
+                        ] # yapf: disable
                         if inversion:
                             poly.reverse()
                         mesh.geo_polygons.append(poly)
@@ -2058,7 +2061,7 @@ def slice_connect_nearest(slices, inversion, closed=True):
                             start_offset + j_next,
                             slice_offset + nearest_1 - 1,
                             slice_offset + nearest_1
-                        ]
+                        ] # yapf: disable
                         if inversion:
                             poly.reverse()
                         mesh.geo_polygons.append(poly)
@@ -2071,7 +2074,7 @@ def slice_connect_nearest(slices, inversion, closed=True):
                     slice_offset + nearest_0,
                     slice_offset + nearest_1,
                     start_offset + j_next
-                ]
+                ] # yapf: disable
                 if inversion:
                     poly.reverse()
                 mesh.geo_polygons.append(poly)
@@ -2080,7 +2083,7 @@ def slice_connect_nearest(slices, inversion, closed=True):
                     start_offset + j,
                     slice_offset + nearest_0,
                     start_offset + j_next
-                ]
+                ] # yapf: disable
                 if inversion:
                     poly.reverse()
                 mesh.geo_polygons.append(poly)
@@ -2202,7 +2205,7 @@ def simple_scale(shape, offset):
         1.0 - offset[0] / size[0] if size[0] != 0.0 else 1.0,
         1.0 - offset[1] / size[1] if size[1] != 0.0 else 1.0,
         1.0 - offset[2] / size[2] if size[2] != 0.0 else 1.0
-    ])
+    ]) # yapf: disable
     return [(center - point) * scale for point in shape]
 
 

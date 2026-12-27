@@ -69,7 +69,7 @@ class QFN(exporter.Footprint):
         top_corner_from_pins = np.array([
             first_pin_offset[0] + (self.pad_size[0] + self.thickness) / 2.0 + self.gap,
             first_pin_offset[1] + (self.pad_size[0] + self.thickness) / 2.0 + self.gap
-        ])
+        ]) # yapf: disable
         top_corner = np.maximum(top_corner_from_body, top_corner_from_pins)
         silkscreen_raw.extend(exporter.Rect(top_corner, -top_corner, self.thickness).lines)
 
@@ -99,13 +99,13 @@ class QFN(exporter.Footprint):
                     str(1 + i), pad(i),
                     np.array([x_offset, y_offset])
                 )
-            )
+            ) # yapf: disable
             pads.append(
                 exporter.SmdPad(
                     str(1 + i + self.count[0] + self.count[1]), pad(i),
                     np.array([-x_offset, -y_offset])
                 )
-            )
+            ) # yapf: disable
 
         # Vertical pads
         x_offset = self.body_size[0] / 2.0 + self.margin
@@ -179,4 +179,4 @@ types = [
     LGA,
     OptoPLCC,
     QFN
-]
+] # yapf: disable

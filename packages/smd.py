@@ -124,7 +124,7 @@ class DPAK:
             # Offset 26
             np.array([ x,     -y + pin_slope_top, z]),
             np.array([-x,     -y + pin_slope_top, z])
-        ]
+        ] # yapf: disable
 
         vertex_attributes = {
             13: {bezier.INVERSION: True},
@@ -133,21 +133,25 @@ class DPAK:
             25: {bezier.CHAMFER: {26: body_chamfer * 2.0, 19: body_chamfer * 2.0}},
             26: {bezier.CHAMFER: {25: body_chamfer * 2.0, 20: body_chamfer * 2.0}},
             27: {bezier.CHAMFER: {22: body_chamfer * 2.0, 21: body_chamfer * 2.0}}
-        }
+        } # yapf: disable
 
         body_faces, lead_faces = [], []
 
         # Bottom plane
-        lead_faces.extend([[2, 3, 4, 5], [2, 5, 6, 1], [1, 6, 11, 10], ])
-        body_faces.extend([[0, 1, 10, 9], [6, 7, 8, 11], [10, 11, 8, 9]])
+        lead_faces.extend([
+            [2, 3, 4, 5], [2, 5, 6, 1], [1, 6, 11, 10]
+        ]) # yapf: disable
+        body_faces.extend([
+            [0, 1, 10, 9], [6, 7, 8, 11], [10, 11, 8, 9]
+        ]) # yapf: disable
 
         # Lower side vertical faces
         lead_faces.extend([
             [13, 14, 2, 1], [14, 15, 3, 2], [15, 16, 4, 3], [16, 17, 5, 4], [17, 18, 6, 5]
-        ])
+        ]) # yapf: disable
         body_faces.extend([
             [12, 13, 1, 0], [18, 19, 7, 6], [19, 20, 8, 7], [20, 21, 9, 8], [21, 12, 0, 9]
-        ])
+        ]) # yapf: disable
 
         # Middle plane
         lead_faces.extend([[17, 16, 15, 14], [13, 18, 17, 14]])
@@ -160,7 +164,7 @@ class DPAK:
             [12, 21, 27, 22],
             [25, 26, 20, 19],
             [26, 27, 21, 20]
-        ])
+        ]) # yapf: disable
 
         # Top plane
         body_faces.extend([[27, 23, 22], [26, 25, 24], [27, 26, 24, 23]])
@@ -185,15 +189,15 @@ class DPAK:
 
         edges = bezier.unpack_faces(body_faces + lead_faces)
         body_edge_attributes = {
-            (1, 13): {bezier.INVERSION: True},
-            (6, 18): {bezier.INVERSION: True},
+            ( 1, 13): {bezier.INVERSION: True},
+            ( 6, 18): {bezier.INVERSION: True},
             (13, 18): {bezier.INVERSION: True}
-        }
+        } # yapf: disable
         lead_edge_attributes = {
-            (1, 13): {bezier.HIDDEN: True},
-            (6, 18): {bezier.HIDDEN: True},
+            ( 1, 13): {bezier.HIDDEN: True},
+            ( 6, 18): {bezier.HIDDEN: True},
             (13, 18): {bezier.HIDDEN: True}
-        }
+        } # yapf: disable
 
         body = bezier.BezierObject(
             vertices=vertices,
@@ -398,13 +402,13 @@ class SOT:
             (
                 -size[0] / 2.0 + chamfer - epsilon,
                 -size[1] / 2.0 + chamfer - epsilon,
-                size[2] / 2.0 - epsilon
+                 size[2] / 2.0 - epsilon
             ), (
-                size[0] / 2.0 - chamfer + epsilon,
+                 size[0] / 2.0 - chamfer + epsilon,
                 -size[1] / 2.0 + chamfer + strip_width + epsilon,
-                size[2] / 2.0 + epsilon
+                 size[2] / 2.0 + epsilon
             )
-        )
+        ) # yapf: disable
 
         return mesh.detach_faces([detach_region])
 
@@ -414,7 +418,7 @@ class SOT:
             (-size[0] / 2.0 - chamfer - epsilon, -epsilon, size[2] / 2.0 - chamfer - epsilon),
             ( size[0] / 2.0 + chamfer + epsilon,  epsilon, size[2] / 2.0 + epsilon),
             1
-        )
+        ) # yapf: disable
 
         transform = model.Transform()
         transform.translate(np.array([0.0, -(size[1] / 2.0 - chamfer - strip_width), 0.0]))
@@ -609,7 +613,7 @@ class SOT:
                         mesh, np.array([x_offset, y_offset + entry.planar_offset]), math.pi,
                         i + columns, swap_xy
                     )
-                )
+                ) # yapf: disable
 
             if i in entries:
                 entry = entries[i]
@@ -619,7 +623,7 @@ class SOT:
                         mesh, np.array([-x_offset, -(y_offset + entry.planar_offset)]), 0.0,
                         i, swap_xy
                     )
-                )
+                ) # yapf: disable
 
         return meshes
 
@@ -641,13 +645,13 @@ class SOT:
         partial_heights = (
             body_size[2] / 2.0 + band_offset,
             body_size[2] / 2.0 - band_offset
-        )
+        ) # yapf: disable
         band_size = math.tan(np.deg2rad(SOT.BODY_SLOPE)) * min(partial_heights)
         body_size = np.array([
             body_size[0] - band_size * 2.0,
             body_size[1] - band_size * 2.0,
             body_size[2]
-        ])
+        ]) # yapf: disable
 
         # Special case for packages with two pins: match orientation for Chip footprints
         if descriptor['pins']['count'] == 2:
@@ -689,4 +693,4 @@ types = [
     DPAK,
     SOD,
     SOT
-]
+] # yapf: disable

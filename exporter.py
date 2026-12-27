@@ -40,6 +40,7 @@ def make_vector(data, size=None):
 
 class Layer:
     # Default layer numbers
+    # yapf: disable
     CU_BACK     = 0
     CU_FRONT    = 15
     ADHES_BACK  = 16
@@ -55,9 +56,12 @@ class Layer:
     ECO1        = 26
     ECO2        = 27
     EDGES       = 28
+    # yapf: enable
 
     # Layers unused by old KiCad
+    # yapf: disable
     FAB         = 32
+    # yapf: enable
 
     def __init__(self, mask=0):
         self.mask = mask
@@ -151,7 +155,7 @@ class Label:
             self.font,
             self.thickness,
             self.layer
-        ))
+        )) # yapf: disable
 
 
 class String:
@@ -189,7 +193,7 @@ class String:
             self.layer,
             int(hashlib.md5(self.name.encode()).hexdigest(), 16),
             self.hidden
-        ))
+        )) # yapf: disable
 
 
 class Line:
@@ -305,7 +309,7 @@ class AbstractPad:
             self.copper,
             self.mask,
             self.paste
-        ))
+        )) # yapf: disable
 
 
 class HolePad(AbstractPad):
@@ -466,9 +470,7 @@ def collide_line(line, pads, thickness, gap):
     # Reduce line width
     def shrink_chunk(chunk):
         return shrink_line(
-            chunk,
-            check_point_collisions(chunk[0], pads),
-            check_point_collisions(chunk[1], pads),
+            chunk, check_point_collisions(chunk[0], pads), check_point_collisions(chunk[1], pads),
             gap + thickness / 2
         )
 

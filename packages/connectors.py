@@ -37,4 +37,4 @@ types = [
     MemoryCard,
     SMA,
     USB
-]
+] # yapf: disable

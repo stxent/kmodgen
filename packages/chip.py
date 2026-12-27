@@ -33,7 +33,7 @@ class ChipBase:
             body_size[0] - 2.0 * lead_width,
             body_size[1] - 2.0 * lead_chamfer,
             body_size[2] - 2.0 * lead_chamfer
-        ])
+        ]) # yapf: disable
 
         body, leads = primitives.make_chip(
             body_size=ceramic_size,
@@ -86,7 +86,7 @@ class ChipLED:
             np.array([ x, -y, z]),
             np.array([-x, -y, z]),
             np.array([-x,  y, z])
-        ]
+        ] # yapf: disable
 
     @staticmethod
     def make_crystal(size, chamfer, offset, edge_resolution, line_resolution):
@@ -101,12 +101,12 @@ class ChipLED:
         faces = [
             [3, 2, 1, 0],
             [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
-        ]
+        ] # yapf: disable
         edges = bezier.unpack_faces(faces)
         edges.extend([
             [8, 9, 10, 11, 8],
             [4, 8], [5, 9], [6, 10], [7, 11]
-        ])
+        ]) # yapf: disable
         vertex_attributes = {i: {bezier.DISCARD: True} for i in range(8, 12)}
 
         body = bezier.BezierObject(
@@ -136,12 +136,12 @@ class ChipLED:
         faces = [
             [3, 2, 1, 0],
             [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
-        ]
+        ] # yapf: disable
         edges = bezier.unpack_faces(faces)
         edges.extend([
             [8, 9, 10, 11, 8],
             [4, 8], [5, 9], [6, 10], [7, 11]
-        ])
+        ]) # yapf: disable
         vertex_attributes = {i: {bezier.DISCARD: True} for i in range(8, 12)}
 
         body = bezier.BezierObject(
@@ -193,7 +193,7 @@ class ChipLED:
             np.array([-x + x_cell * 2.0,     -y + y_cell * 2.0 + r, z]),
             np.array([-x + x_cell * 2.0 - r, -y + y_cell * 2.0,     z]),
             np.array([-x + mark_width,       -y + y_cell * 2.0,     z]),
-        ])
+        ]) # yapf: disable
 
         vertex_attributes.update({
             corners[0]: {bezier.TENSION: {n: np.array([0.0, -wy_cell, 0.0])}},
@@ -231,7 +231,7 @@ class ChipLED:
 
             n + 17: {bezier.TENSION: {n + 18: np.array([0.0,  -w, 0.0])}},
             n + 18: {bezier.TENSION: {n + 17: np.array([  w, 0.0, 0.0])}},
-        })
+        }) # yapf: disable
 
         edge_attributes.update({
             tuple(sorted((corners[0], corners[1]))): {bezier.RESOLUTION: arc_resolution},
@@ -338,7 +338,7 @@ class ChipLED:
                 np.array([-x_body + t,      y, altitude]),
                 np.array([    -x_lead,      y, altitude]),
                 np.array([    -x_mark,      y, altitude])
-            ]
+            ] # yapf: disable
 
         vertices = []
         vertex_attributes = {}
@@ -356,7 +356,7 @@ class ChipLED:
             size * 3 + 15, size * 3 + 8,
             # Mark points
             size * 3 + 0, size * 3 + 7
-        ]
+        ] # yapf: disable
         trace_corners = [
             vertices[trace_corner_indices[0]] + np.array([0.0, -chamfer, 0.0]),
             vertices[trace_corner_indices[1]] + np.array([0.0, chamfer, 0.0]),
@@ -465,7 +465,7 @@ class ChipLED:
                     size * (i + 1) + (j + 1) % size,
                     size * i + (j + 1) % size,
                     size * i + j
-                ]
+                ] # yapf: disable
                 if i == 1:
                     if j in (2, 3, 4, 10, 11, 12):
                         lead_faces.append(indices)
@@ -610,7 +610,7 @@ class ChipLED:
                 n + start_b + 2: {bezier.TENSION: {
                     n + start_b + 1: np.array([w, 0.0, 0.0])
                 }}
-            }
+            } # yapf: disable
 
         def make_layer_vertices(altitude):
             return [
@@ -646,7 +646,7 @@ class ChipLED:
                 np.array([    -x_lead,      y, altitude]),
                 # Offset 25
                 np.array([    -x_mark,      y, altitude])
-            ]
+            ] # yapf: disable
 
         vertices = []
         vertex_attributes = {}
@@ -668,7 +668,7 @@ class ChipLED:
             size * 3 + 25, size * 3 + 13,
             # Mark points
             size * 3 + 0, size * 3 + 12
-        ]
+        ] # yapf: disable
         trace_corners = [
             vertices[trace_corner_indices[0]] + np.array([0.0, -chamfer, 0.0]),
             vertices[trace_corner_indices[1]] + np.array([0.0, chamfer, 0.0]),
@@ -720,7 +720,7 @@ class ChipLED:
             edges.extend([
                 [start + 2, start + 6, start + 10, start + 2],
                 [start + 15, start + 19, start + 23, start + 15]
-            ])
+            ]) # yapf: disable
             edges.append([start + 4, start + 2, start + 5])
             edges.append([start + 7, start + 10, start + 8])
             edges.append([start + 17, start + 15, start + 18])
@@ -805,7 +805,7 @@ class ChipLED:
         mark_indices = [
             size * 2, size * 2 + 1, size * 2 + 11, size * 2 + 12,
             size * 3, size * 3 + 1, size * 3 + 11, size * 3 + 12
-        ]
+        ] # yapf: disable
         for key in list(range(len(vertices))):
             if key not in mark_indices:
                 if key not in mark_vertex_attributes:
@@ -829,7 +829,7 @@ class ChipLED:
                     size * (i + 1) + (j + 1) % size,
                     size * i + (j + 1) % size,
                     size * i + j
-                ]
+                ] # yapf: disable
                 if i == 1:
                     if (j >= 4 and j < 8) or (j >= 17 and j < 21):
                         lead_faces.append(indices)
@@ -864,7 +864,7 @@ class ChipLED:
                 [start + 4, start + 5, start + 8],
                 [start + 5, start + 6, start + 8],
                 [start + 6, start + 7, start + 8]
-            ]
+            ] # yapf: disable
             for indices in asym_faces:
                 lead_faces.append(indices if invert else indices[::-1])
                 face_attributes[tuple(sorted(indices))] = {
@@ -958,7 +958,7 @@ class ChipLED:
             source_body_size[0],
             source_body_size[1],
             source_body_size[2] - source_lens_size[2]
-        ])
+        ]) # yapf: disable
         body_chamfer = min(ChipLED.DEFAULT_CHAMFER, min(body_size) / 10.0)
         lens_chamfer = body_chamfer * 2.0
 
@@ -966,7 +966,7 @@ class ChipLED:
             min(body_size[0] - lead_length * 2.0, source_lens_size[0]),
             source_lens_size[1] - body_chamfer * 2.0,
             source_lens_size[2]
-        ])
+        ]) # yapf: disable
         chip_size = max(body_size[1] / 10.0, ChipLED.CHIP_LENGTH)
 
         try:
@@ -1067,18 +1067,8 @@ class ChipResistor:
         edge2 = (p2 + p21_vec, p3 + p30_vec)
         line3 = (p2, p2 + t2, p3 + t3, p3)
 
-        line1 = (
-            edge1[0],
-            edge1[0] + t1,
-            edge1[1] + t0,
-            edge1[1]
-        )
-        line2 = (
-            edge2[0],
-            edge2[0] + t1,
-            edge2[1] + t0,
-            edge2[1]
-        )
+        line1 = (edge1[0], edge1[0] + t1, edge1[1] + t0, edge1[1])
+        line2 = (edge2[0], edge2[0] + t1, edge2[1] + t0, edge2[1])
 
         return curves.BezierQuad(line0, line1, line2, line3, resolution, inverse)
 
@@ -1093,7 +1083,7 @@ class ChipResistor:
             beg,
             beg + (end + v0 * slope - beg) * edge_roundness,
             beg + (end + v1 * slope - beg) * edge_roundness
-        )
+        ) # yapf: disable
         b = (pb, pb - v0 * edge_roundness, pb + (beg - end) * line_roundness)
         c = (pc, pc + (beg - end) * line_roundness, pc - v1 * edge_roundness)
         mean = (beg + pb + pc) / 3.0
@@ -1130,18 +1120,8 @@ class ChipResistor:
         edge2 = (p2 + p21_vec, p3 + p30_vec)
         line3 = (p2, p2 + t2, p3 + t3, p3)
 
-        line1 = (
-            edge1[0],
-            edge1[0] + t1,
-            edge1[1] + t0,
-            edge1[1]
-        )
-        line2 = (
-            edge2[0],
-            edge2[0] + t1,
-            edge2[1] + t0,
-            edge2[1]
-        )
+        line1 = (edge1[0], edge1[0] + t1, edge1[1] + t0, edge1[1])
+        line2 = (edge2[0], edge2[0] + t1, edge2[1] + t0, edge2[1])
 
         if pull is None:
             points_u, points_v = None, None
@@ -1214,14 +1194,14 @@ class ChipResistor:
                     count + indices[i],
                     count + indices[(i + 1) % count],
                     mean_index
-                ])
+                ]) # yapf: disable
         else:
             for i in range(count):
                 polygons.append([
                     indices[i],
                     indices[(i + 1) % count],
                     mean_index
-                ])
+                ]) # yapf: disable
 
         mesh.geo_polygons.extend(polygons)
         return mesh
@@ -1266,7 +1246,7 @@ class ChipResistor:
                 np.array([-beg[0], *beg[1:]]) + edge_offset_x - edge_offset_y,
                 np.array([-end[0], *end[1:]]) + edge_offset_x - edge_offset_y
             )
-        ]
+        ] # yapf: disable
 
         meshes = []
         patches = []
@@ -1505,62 +1485,72 @@ class ChipResistor:
 
         parts.append(
             curves.Line(
-                (lead_length, 0.0, bot_offset), (lead_length - chamfer, 0.0, bot_offset),
+                (lead_length, 0.0, bot_offset),
+                (lead_length - chamfer, 0.0, bot_offset),
                 edge_resolution
             )
-        )
+        ) # yapf: disable
 
         parts.append(
             curves.Line(
-                (lead_length - chamfer, 0.0, bot_offset), (lead_thickness * 2.0, 0.0, bot_offset),
+                (lead_length - chamfer, 0.0, bot_offset),
+                (lead_thickness * 2.0, 0.0, bot_offset),
                 line_resolution
             )
-        )
+        ) # yapf: disable
 
         parts.append(
             curves.Bezier(
-                (lead_thickness * 2.0, 0.0, bot_offset), (-lead_thickness * weight, 0.0, 0.0),
+                (lead_thickness * 2.0, 0.0, bot_offset),
+                (-lead_thickness * weight, 0.0, 0.0),
                 (lead_thickness, 0.0, bot_offset + lead_thickness),
-                (0.0, 0.0, -lead_thickness * weight), slope_resolution
+                (0.0, 0.0, -lead_thickness * weight),
+                slope_resolution
             )
-        )
+        ) # yapf: disable
 
         parts.append(
             curves.Line(
                 (lead_thickness, 0.0, bot_offset + lead_thickness),
-                (lead_thickness, 0.0, top_offset - lead_thickness), line_resolution
+                (lead_thickness, 0.0, top_offset - lead_thickness),
+                line_resolution
             )
-        )
+        ) # yapf: disable
 
         parts.append(
             curves.Bezier(
                 (lead_thickness, 0.0, top_offset - lead_thickness),
-                (0.0, 0.0, lead_thickness * weight), (lead_thickness * 2.0, 0.0, top_offset),
-                (-lead_thickness * weight, 0.0, 0.0), slope_resolution
+                (0.0, 0.0, lead_thickness * weight),
+                (lead_thickness * 2.0, 0.0, top_offset),
+                (-lead_thickness * weight, 0.0, 0.0),
+                slope_resolution
             )
-        )
+        ) # yapf: disable
 
         if bridge_resolution > 0:
             parts.append(
                 curves.Line(
-                    (lead_thickness * 2.0, 0.0, top_offset), (lead_length, 0.0, top_offset),
+                    (lead_thickness * 2.0, 0.0, top_offset),
+                    (lead_length, 0.0, top_offset),
                     line_resolution
                 )
-            )
+            ) # yapf: disable
 
             parts.append(
                 curves.Line(
                     (lead_length, 0.0, top_offset),
-                    (lead_length + lead_bridge_length, 0.0, top_offset), bridge_resolution
+                    (lead_length + lead_bridge_length, 0.0, top_offset),
+                    bridge_resolution
                 )
-            )
+            ) # yapf: disable
         else:
             parts.append(
                 curves.Line(
                     (lead_thickness * 2.0, 0.0, top_offset),
-                    (lead_length + lead_bridge_length, 0.0, top_offset), line_resolution
+                    (lead_length + lead_bridge_length, 0.0, top_offset),
+                    line_resolution
                 )
-            )
+            ) # yapf: disable
 
         return parts
 
@@ -1612,7 +1602,7 @@ class ChipResistor:
                 t_scale = np.array([
                     (pin_shape_size[0] - t_offset) / pin_shape_size[0],
                     (pin_shape_size[1] - t_offset * 2.0) / pin_shape_size[1]
-                ])
+                ]) # yapf: disable
                 return np.array([*t_scale, 1.0])
 
             return np.ones(3)
@@ -1643,11 +1633,7 @@ class ChipResistor:
             bot_part_shape_points.extend(element.tessellate())
         bot_part_shape_points = curves.optimize(bot_part_shape_points)
 
-        bot_part_path = curves.Line(
-            (0.0, 0.0, 0.0),
-            (0.0, 0.0, lead_thickness),
-            line_resolution
-        )
+        bot_part_path = curves.Line((0.0, 0.0, 0.0), (0.0, 0.0, lead_thickness), line_resolution)
         bot_part_path_points = bot_part_path.tessellate()
 
         bot_part_slices = curves.loft(path=bot_part_path_points, shape=bot_part_shape_points)
@@ -1777,7 +1763,7 @@ class BentLeadsChip:
                 size[1] / 2.0 - chamfer + epsilon,
                 size[2] + epsilon
             )
-        )
+        ) # yapf: disable
 
         return mesh.detach_faces([detach_region])
 
@@ -1787,7 +1773,7 @@ class BentLeadsChip:
             (-epsilon, -size[1] / 2.0 - chamfer - epsilon, size[2] - chamfer - epsilon),
             ( epsilon,  size[1] / 2.0 + chamfer + epsilon, size[2] + epsilon),
             1
-        )
+        ) # yapf: disable
 
         transform = model.Transform()
         transform.translate(np.array([-(size[0] / 2.0 - chamfer - strip_width), 0.0, 0.0]))
@@ -1832,9 +1818,7 @@ class BentLeadsChip:
             edge_resolution=resolutions['edge'],
             line_resolution=resolutions['line']
         )
-        body_mesh = BentLeadsChip.move_body_strip(
-            body_mesh, body_size, body_chamfer, strip_width
-        )
+        body_mesh = BentLeadsChip.move_body_strip(body_mesh, body_size, body_chamfer, strip_width)
         strip_mesh = BentLeadsChip.detach_body_strip(
             body_mesh, body_size, body_chamfer, strip_width
         )
@@ -1928,4 +1912,4 @@ types = [
     ChipLED,
     ChipResistor,
     ChipShunt
-]
+] # yapf: disable

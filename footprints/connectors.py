@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# conncetors.py
+# connectors.py
 # Copyright (C) 2018 xent
 # Project is distributed under the terms of the GNU General Public License v3.0
 
@@ -20,11 +20,11 @@ class FFC(exporter.Footprint):
             self.body_size = np.array([
                 descriptor['body']['width'],
                 descriptor['body']['height']
-            ])
+            ]) # yapf: disable
             self.body_offset = np.array([
                 0.0,
                 descriptor['pads']['offset']
-            ])
+            ]) # yapf: disable
         except KeyError:
             self.body_size = None
             self.body_offset = None
@@ -33,11 +33,11 @@ class FFC(exporter.Footprint):
             self.mount_pad_size = np.array([
                 descriptor['pads']['mountWidth'],
                 descriptor['pads']['mountHeight']
-            ])
+            ]) # yapf: disable
             self.mount_pad_spacing = np.array([
                 descriptor['mount']['horizontalSpacing'],
                 descriptor['mount']['verticalSpacing']
-            ])
+            ]) # yapf: disable
         except KeyError:
             self.mount_pad_size = None
             self.mount_pad_spacing = None
@@ -45,7 +45,7 @@ class FFC(exporter.Footprint):
         self.signal_pad_size = np.array([
             descriptor['pads']['width'],
             descriptor['pads']['height']
-        ])
+        ]) # yapf: disable
         self.count = descriptor['pins']['count']
         self.pitch = descriptor['pins']['pitch']
 
@@ -64,7 +64,7 @@ class FFC(exporter.Footprint):
         dot_mark_position = np.array([
             (total_pads_width / 2.0) * self.inversion,
             -(self.signal_pad_size[1] / 2.0 + self.gap + self.thickness)
-        ])
+        ]) # yapf: disable
         silkscreen.append(
             exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
         )
@@ -144,7 +144,7 @@ class IpxFootprint(exporter.Footprint):
         outline_size = np.array([
             self.body_size[0] / 2.0 + outline_delta_x,
             self.body_size[1] / 2.0
-        ])
+        ]) # yapf: disable
         outline = exporter.Rect(outline_size, outline_size * -1.0, self.thickness)
 
         process_func = lambda x: exporter.collide_line(x, pads, self.thickness, self.gap)
@@ -393,7 +393,7 @@ class MiniUSB(exporter.Footprint):
         dot_mark_position = np.array([
             self.pad_offset + self.pad_size[0] / 2.0 + self.gap + self.thickness,
             -2.0 * self.pad_pitch
-        ])
+        ]) # yapf: disable
         silkscreen.append(
             exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
         )
@@ -597,7 +597,7 @@ class XT(exporter.Footprint):
         self.pad_size = np.array([
             descriptor['pads']['diameter'],
             descriptor['pads']['diameter']
-        ])
+        ]) # yapf: disable
         self.pad_hole = descriptor['pins']['drill']
         self.pad_offset = (self.pin_count - 1) * self.pin_pitch / 2.0
 
@@ -686,4 +686,4 @@ types = [
     SMA,
     USB,
     XT
-]
+] # yapf: disable

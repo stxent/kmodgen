@@ -80,7 +80,7 @@ class TestChip:
             body_size[0] - 2.0 * lead_width,
             body_size[1] - 2.0 * lead_chamfer,
             body_size[2] - 2.0 * lead_chamfer
-        ])
+        ]) # yapf: disable
 
         body, lead = primitives.make_chip(
             body_size=ceramic_size,
@@ -168,13 +168,13 @@ class TestChip:
             np.array([ x, -y, 0.0]),
             np.array([-x, -y, 0.0]),
             np.array([-x,  y, 0.0])
-        )
+        ) # yapf: disable
         controls = (
             (np.array([ -w, 0.0, 0.0]), np.array([0.0,  -w, 0.0])),
             (np.array([0.0,   w, 0.0]), np.array([ -w, 0.0, 0.0])),
             (np.array([  w, 0.0, 0.0]), np.array([0.0,   w, 0.0])),
             (np.array([0.0,  -w, 0.0]), np.array([  w, 0.0, 0.0]))
-        )
+        ) # yapf: disable
 
         patches = primitives.make_hollow_plane(
             points=points,
@@ -436,32 +436,32 @@ class TestPrimitives:
                 (0.0, 0.0, 0.0),
                 (radius - curvature, 0.0, 0.0),
                 1
-            ))
+            )) # yapf: disable
         curve.append(curves.Bezier(
             (radius - curvature, 0.0, 0.0),
             (curvature * weight, 0.0, 0.0),
             (radius, 0.0, curvature),
             (0.0, 0.0, -curvature * weight),
             edge_resolution
-        ))
+        )) # yapf: disable
         curve.append(curves.Line(
             (radius, 0.0, curvature),
             (radius, 0.0, height - curvature),
             1
-        ))
+        )) # yapf: disable
         curve.append(curves.Bezier(
             (radius, 0.0, height - curvature),
             (0.0, 0.0, curvature * weight),
             (radius - curvature, 0.0, height),
             (curvature * weight, 0.0, 0.0),
             edge_resolution
-        ))
+        )) # yapf: disable
         if closed:
             curve.append(curves.Line(
                 (radius - curvature, 0.0, height),
                 (0.0, 0.0, height),
                 1
-            ))
+            )) # yapf: disable
         return curve
 
     def test_make_loft_mesh(self, tmp_path):
@@ -495,10 +495,7 @@ class TestPrimitives:
 
         def make_mesh(rotate):
             shape_curve = primitives.make_rounded_rect_half(
-                size=rect_size,
-                rotate=rotate,
-                roundness=rect_roundness,
-                segments=edge_resolution
+                size=rect_size, rotate=rotate, roundness=rect_roundness, segments=edge_resolution
             )
             shape_points = []
             [shape_points.extend(element.tessellate()) for element in shape_curve]
@@ -934,9 +931,7 @@ class TestShapeScale:
     @staticmethod
     def make_equalized_rect():
         elements = primitives.make_rounded_rect(
-            size=np.array([2.0, 1.0]),
-            roundness=0.1,
-            segments=3
+            size=np.array([2.0, 1.0]), roundness=0.1, segments=3
         )
         shape = []
         [shape.extend(element.tessellate()) for element in elements]
@@ -1031,13 +1026,13 @@ class TestBezierSurfaces:
             np.array([ x, -y, 0.0]),
             np.array([-x, -y, 0.0]),
             np.array([-x,  y, 0.0])
-        )
+        ) # yapf: disable
         controls = (
             (np.array([-wx, 0.0, wz]), np.array([0.0, -wy, wz])),
             (np.array([0.0,  wy, wz]), np.array([-wx, 0.0, wz])),
             (np.array([ wx, 0.0, wz]), np.array([0.0,  wy, wz])),
             (np.array([0.0, -wy, wz]), np.array([ wx, 0.0, wz]))
-        )
+        ) # yapf: disable
 
         lines = bezier.make_quad_lines(points, controls)
         patch = primitives.AsymmetricBezierQuad(*lines, resolutions, inversion)

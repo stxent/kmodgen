@@ -45,26 +45,35 @@ class TestCapacitor:
     def make_bent_leads(is_forked):
         if is_forked:
             descriptor = {
-                'body': {'size': [3.5, 2.8, 1.9]},
-                'pins': {'size': [0.8, 2.2, 1.0], 'thickness': 0.1, 'fork': True},
+                'body': {
+                    'size': [3.5, 2.8, 1.9]
+                },
+                'pins': {
+                    'size': [0.8, 2.2, 1.0],
+                    'thickness': 0.1,
+                    'fork': True
+                },
             }
         else:
             descriptor = {
-                'body': {'size': [4.3, 2.6, 2.2]},
-                'pins': {'size': [1.08, 1.42, 1.1], 'length': 0.4, 'thickness': 0.2}
+                'body': {
+                    'size': [4.3, 2.6, 2.2]
+                },
+                'pins': {
+                    'size': [1.08, 1.42, 1.1],
+                    'length': 0.4,
+                    'thickness': 0.2
+                }
             }
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'BentLeadsCapacitor.Strip': 'DebugGreen',
-            'BentLeadsCapacitor.Plastic': 'DebugBlue',
-            'BentLeadsCapacitor.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'arc': 6,
-            'chamfer': 1,
-            'edge': 3,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'BentLeadsCapacitor.Strip': 'DebugGreen',
+                'BentLeadsCapacitor.Plastic': 'DebugBlue',
+                'BentLeadsCapacitor.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'arc': 6, 'chamfer': 1, 'edge': 3, 'line': 1}
 
         generator = chip.BentLeadsCapacitor()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -91,25 +100,33 @@ class TestCrystal:
     def make_package(pin_count):
         if pin_count == 4:
             descriptor = {
-                'body': {'size': [3.2, 2.5, 0.7]},
-                'pins': {'size': [1.0, 0.9], 'count': 4}
+                'body': {
+                    'size': [3.2, 2.5, 0.7]
+                },
+                'pins': {
+                    'size': [1.0, 0.9],
+                    'count': 4
+                }
             }
         else:
             descriptor = {
-                'body': {'size': [2.05, 1.2, 0.6]},
-                'pins': {'size': [0.525, 1.2], 'count': 2}
+                'body': {
+                    'size': [2.05, 1.2, 0.6]
+                },
+                'pins': {
+                    'size': [0.525, 1.2],
+                    'count': 2
+                }
             }
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'Crystal.Body': 'DebugBlue',
-            'Crystal.Cap': 'DebugGreen',
-            'Crystal.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'arc': 6,
-            'edge': 3,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'Crystal.Body': 'DebugBlue',
+                'Crystal.Cap': 'DebugGreen',
+                'Crystal.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'arc': 6, 'edge': 3, 'line': 1}
 
         generator = crystals.CrystalMetalCapSMD()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -136,30 +153,42 @@ class TestLED:
     def make_package(is_plain):
         if is_plain:
             descriptor = {
-                'body': {'size': [1.0, 0.5, 0.5], 'lens': [0.8, 0.5, 0.35], 'plain': True},
-                'pins': {'length': 0.1},
-                'mark': {'width': 0.1}
+                'body': {
+                    'size': [1.0, 0.5, 0.5],
+                    'lens': [0.8, 0.5, 0.35],
+                    'plain': True
+                },
+                'pins': {
+                    'length': 0.1
+                },
+                'mark': {
+                    'width': 0.1
+                }
             }
         else:
             descriptor = {
-                'body': {'size': [2.0, 1.25, 0.8], 'lens': [1.2, 1.25, 0.5]},
-                'pins': {'length': 0.4},
-                'mark': {'width': 0.2}
+                'body': {
+                    'size': [2.0, 1.25, 0.8],
+                    'lens': [1.2, 1.25, 0.5]
+                },
+                'pins': {
+                    'length': 0.4
+                },
+                'mark': {
+                    'width': 0.2
+                }
             }
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'LED.Body': 'DebugBlue',
-            'LED.Cap': 'DebugTransparent',
-            'LED.Crystal': 'DebugGreen',
-            'LED.Lead': 'DebugYellow',
-            'LED.Mark': 'DebugRed'
-        })
-        resolutions = {
-            'arc': 6,
-            'chamfer': 1,
-            'edge': 3,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'LED.Body': 'DebugBlue',
+                'LED.Cap': 'DebugTransparent',
+                'LED.Crystal': 'DebugGreen',
+                'LED.Lead': 'DebugYellow',
+                'LED.Mark': 'DebugRed'
+            }
+        )
+        resolutions = {'arc': 6, 'chamfer': 1, 'edge': 3, 'line': 1}
 
         generator = chip.ChipLED()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -185,23 +214,30 @@ class TestDFN:
     @staticmethod
     def make_package(has_heatsink):
         descriptor = {
-            'body': {'size': [3.0, 3.0, 1.1]},
-            'mark': {'radius': 0.25},
-            'pins': {'count': 6, 'pitch': 1.0, 'length': 0.4, 'width': 0.4}
+            'body': {
+                'size': [3.0, 3.0, 1.1]
+            },
+            'mark': {
+                'radius': 0.25
+            },
+            'pins': {
+                'count': 6,
+                'pitch': 1.0,
+                'length': 0.4,
+                'width': 0.4
+            }
         }
         if has_heatsink:
             descriptor['heatsink'] = {'size': [2.4, 1.5]}
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'DFN.Dot': 'DebugRed',
-            'DFN.Plastic': 'DebugBlue',
-            'DFN.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'chamfer': 1,
-            'circle': 24,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'DFN.Dot': 'DebugRed',
+                'DFN.Plastic': 'DebugBlue',
+                'DFN.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'chamfer': 1, 'circle': 24, 'line': 1}
 
         generator = qfn.DFN()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -227,7 +263,9 @@ class TestQFN:
     @staticmethod
     def make_package(has_heatsink, has_mark):
         descriptor = {
-            'body': {'size': [4.0, 4.0, 0.75]},
+            'body': {
+                'size': [4.0, 4.0, 0.75]
+            },
             'pins': {
                 'columns': 6,
                 'rows': 6,
@@ -242,16 +280,14 @@ class TestQFN:
         if not has_mark:
             descriptor['mark'] = {'dot': False}
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'QFN.Dot': 'DebugRed',
-            'QFN.Plastic': 'DebugBlue',
-            'QFN.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'chamfer': 1,
-            'circle': 24,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'QFN.Dot': 'DebugRed',
+                'QFN.Plastic': 'DebugBlue',
+                'QFN.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'chamfer': 1, 'circle': 24, 'line': 1}
 
         generator = qfn.QFN()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -276,21 +312,26 @@ class TestQFP:
     @staticmethod
     def make_package():
         descriptor = {
-            'body': {'size': [7.0, 7.0, 1.4]},
-            'pins': {'shape': [0.35, 0.15], 'length': 1.0, 'columns': 8, 'rows': 8, 'pitch': 0.8}
+            'body': {
+                'size': [7.0, 7.0, 1.4]
+            },
+            'pins': {
+                'shape': [0.35, 0.15],
+                'length': 1.0,
+                'columns': 8,
+                'rows': 8,
+                'pitch': 0.8
+            }
         }
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'QFP.Dot': 'DebugRed',
-            'QFP.Plastic': 'DebugBlue',
-            'QFP.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'chamfer': 2,
-            'circle': 24,
-            'edge': 3,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'QFP.Dot': 'DebugRed',
+                'QFP.Plastic': 'DebugBlue',
+                'QFP.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'chamfer': 2, 'circle': 24, 'edge': 3, 'line': 1}
 
         generator = qfp.QFP()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -311,21 +352,26 @@ class TestSOP:
     @staticmethod
     def make_package(has_heatsink):
         descriptor = {
-            'body': {'size': [6.5, 4.4, 1.2]},
-            'pins': {'shape': [0.245, 0.15], 'length': 1.0, 'count': 20, 'pitch': 0.65}
+            'body': {
+                'size': [6.5, 4.4, 1.2]
+            },
+            'pins': {
+                'shape': [0.245, 0.15],
+                'length': 1.0,
+                'count': 20,
+                'pitch': 0.65
+            }
         }
         if has_heatsink:
             descriptor['heatsink'] = {'size': [3.7, 2.4]}
 
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'SOP.Plastic': 'DebugBlue',
-            'SOP.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'chamfer': 2,
-            'edge': 3,
-            'line': 2 if has_heatsink else 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'SOP.Plastic': 'DebugBlue',
+                'SOP.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'chamfer': 2, 'edge': 3, 'line': 2 if has_heatsink else 1}
 
         generator = sop.SOP()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -351,17 +397,14 @@ class TestSOT:
 
     @staticmethod
     def make_package(descriptor):
-        materials = mod.load_materials(json.load(open('config.json', 'rb')), {
-            'SOT.Mark': 'DebugRed',
-            'SOT.Plastic': 'DebugBlue',
-            'SOT.Lead': 'DebugYellow'
-        })
-        resolutions = {
-            'chamfer': 2,
-            'circle': 24,
-            'edge': 3,
-            'line': 1
-        }
+        materials = mod.load_materials(
+            json.load(open('config.json', 'rb')), {
+                'SOT.Mark': 'DebugRed',
+                'SOT.Plastic': 'DebugBlue',
+                'SOT.Lead': 'DebugYellow'
+            }
+        )
+        resolutions = {'chamfer': 2, 'circle': 24, 'edge': 3, 'line': 1}
 
         generator = smd.SOT()
         meshes = generator.generate(materials, resolutions, None, descriptor)
@@ -372,13 +415,17 @@ class TestSOT:
     @staticmethod
     def make_package_default():
         descriptor = {
-            'body': {'size': [2.2, 1.35, 1.0]},
+            'body': {
+                'size': [2.2, 1.35, 1.0]
+            },
             'pins': {
                 'count': 6,
                 'pitch': 0.65,
                 'slope': 5.0,
-
-                'default': {'shape': [0.25, 0.175], 'length': 0.425},
+                'default': {
+                    'shape': [0.25, 0.175],
+                    'length': 0.425
+                },
                 '5': None
             }
         }
@@ -387,31 +434,48 @@ class TestSOT:
     @staticmethod
     def make_package_flat():
         descriptor = {
-            'band': {'offset': -0.095},
-            'body': {'size': [1.6, 1.2, 0.55]},
+            'band': {
+                'offset': -0.095
+            },
+            'body': {
+                'size': [1.6, 1.2, 0.55]
+            },
             'pins': {
                 'count': 6,
                 'flat': True,
                 'pitch': 0.5,
-
-                'default': {'shape': [0.22, 0.13], 'length': 0.2}
+                'default': {
+                    'shape': [0.22, 0.13],
+                    'length': 0.2
+                }
             },
-            'mark': {'dot': True}
+            'mark': {
+                'dot': True
+            }
         }
         return TestSOT.make_package(descriptor)
 
     @staticmethod
     def make_package_strip():
         descriptor = {
-            'band': {'offset': 0.12},
-            'body': {'size': [1.8, 1.35, 1.0]},
+            'band': {
+                'offset': 0.12
+            },
+            'body': {
+                'size': [1.8, 1.35, 1.0]
+            },
             'pins': {
                 'count': 2,
                 'slope': 5.0,
-
-                'default': {'shape': [0.33, 0.18], 'length': 0.45}
+                'default': {
+                    'shape': [0.33, 0.18],
+                    'length': 0.45
+                }
             },
-            'mark': {'dot': True, 'strip': True}
+            'mark': {
+                'dot': True,
+                'strip': True
+            }
         }
         return TestSOT.make_package(descriptor)
 

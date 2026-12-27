@@ -39,7 +39,7 @@ class Button(exporter.Footprint):
         bounding_box = np.array([
             0.0,
             self.pitch[1] + self.pad_size[1] + self.gap * 2.0 + self.thickness
-        ])
+        ]) # yapf: disable
         outline_size = np.maximum(self.body_size, bounding_box)
         outline = exporter.Rect(outline_size / 2.0, -outline_size / 2.0, self.thickness)
 
@@ -88,12 +88,12 @@ class DIP(exporter.Footprint):
                 exporter.SmdPad(
                     str(i + 1), self.pad_size, np.array([x_offset, y_offset])
                 )
-            )
+            ) # yapf: disable
             pads.append(
                 exporter.SmdPad(
                     str(self.count - i), self.pad_size, np.array([x_offset, -y_offset])
                 )
-            )
+            ) # yapf: disable
 
         objects.extend(pads)
         return objects
@@ -103,4 +103,7 @@ class DIP(exporter.Footprint):
         return descriptor['description'] if 'description' in descriptor else None
 
 
-types = [Button, DIP]
+types = [
+    Button,
+    DIP
+] # yapf: disable

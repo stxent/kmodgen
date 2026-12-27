@@ -66,7 +66,7 @@ class CrystalSMD(exporter.Footprint):
         dot_mark_position = np.array([
             -(axis_offsets[0] + self.pad_size[0] / 2.0 + self.gap + self.thickness),
             axis_offsets[1]
-        ])
+        ]) # yapf: disable
         silkscreen.append(
             exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
         )
@@ -102,7 +102,7 @@ class CrystalTH(exporter.Footprint):
         self.pad_size = np.array([
             descriptor['pads']['diameter'],
             descriptor['pads']['diameter']
-        ])
+        ]) # yapf: disable
         self.body_size = np.array(descriptor['body']['size'])
 
     def generate(self):
@@ -160,4 +160,4 @@ types = [
     CrystalSMD,
     CrystalMetalCapSMD4,
     CrystalTH
-]
+] # yapf: disable

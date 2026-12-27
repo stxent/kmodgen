@@ -51,7 +51,7 @@ class CrystalMetalCapSMD:
                 np.array([    -x, -y + r, z]),
                 np.array([    -x,  y - r, z]),
                 np.array([-x + r,      y, z])
-            ]
+            ] # yapf: disable
 
         def make_bot_edges(faces, resolution):
             attributes = {}
@@ -75,7 +75,7 @@ class CrystalMetalCapSMD:
                 pad_position + np.array([pad_x - r,     -pad_y, z]),
                 pad_position + np.array([   -pad_x,     -pad_y, z]),
                 pad_position + np.array([   -pad_x,      pad_y, z])
-            ]
+            ] # yapf: disable
             return vertices + mirror(vertices)
 
         def make_bot_faces_2(n, border_n): # pylint: disable=invalid-name
@@ -91,7 +91,7 @@ class CrystalMetalCapSMD:
                         border_n + i * 4 + j * 2,
                         border_n + i * 4 + j * 2 + 1,
                         n + i * 6 + j * 2 + 1
-                    ]
+                    ] # yapf: disable
                     lead_faces.append(indices)
                     lead_attributes[tuple(sorted(indices))] = {
                         bezier.FUNCTOR: primitives.asymmetric_face_functor
@@ -136,7 +136,7 @@ class CrystalMetalCapSMD:
                 pad_position + np.array([    pad_x,    -pad_y, z]),
                 pad_position + np.array([   -pad_x,    -pad_y, z]),
                 pad_position + np.array([   -pad_x,     pad_y, z])
-            ]
+            ] # yapf: disable
             return vertices + mirror_y(vertices) + mirror_x(mirror_y(vertices)) + mirror_x(vertices)
 
         def make_bot_faces_4(n, border_n): # pylint: disable=invalid-name
@@ -173,7 +173,7 @@ class CrystalMetalCapSMD:
                 [n + 2 * 5 + 2, n + 3 * 5 + 2, n + 3 * 5 + 3, n + 2 * 5 + 3],
                 [n + 0 * 5 + 3, n + 3 * 5 + 3, n + 3 * 5 + 4, n + 0 * 5 + 4],
                 [n + 1 * 5 + 4, n + 2 * 5 + 4, n + 2 * 5 + 3, n + 1 * 5 + 3]
-            ])
+            ]) # yapf: disable
 
             face_group_asymmetric = [
                 [n + 1, border_n + 1, n + 2], [n + 7, border_n + 2, n + 6],
@@ -202,7 +202,7 @@ class CrystalMetalCapSMD:
                 np.array([ x - r, -y + r, z]),
                 np.array([-x + r, -y + r, z]),
                 np.array([-x + r,  y - r, z])
-            ]
+            ] # yapf: disable
 
         def make_controls(r, n): # pylint: disable=invalid-name
             w = abs(r) * curves.calc_bezier_weight(angle=math.pi / 2.0)
@@ -217,7 +217,7 @@ class CrystalMetalCapSMD:
                     n + 4: {bezier.TENSION: {n + 5: np.array([0.0,   w, 0.0])}},
                     n + 7: {bezier.TENSION: {n + 6: np.array([0.0,  -w, 0.0])}},
                     n + 6: {bezier.TENSION: {n + 7: np.array([  w, 0.0, 0.0])}},
-                }
+                } # yapf: disable
             else:
                 return {
                     n + 0: {bezier.TENSION: {n + 1: np.array([  w, 0.0, 0.0])}},
@@ -228,7 +228,7 @@ class CrystalMetalCapSMD:
                     n + 5: {bezier.TENSION: {n + 4: np.array([0.0,  -w, 0.0])}},
                     n + 6: {bezier.TENSION: {n + 7: np.array([0.0,   w, 0.0])}},
                     n + 7: {bezier.TENSION: {n + 6: np.array([ -w, 0.0, 0.0])}},
-                }
+                } # yapf: disable
 
         def make_axial_controls(r, t, n): # pylint: disable=invalid-name
             linear_group = make_controls(r, n)
@@ -238,6 +238,7 @@ class CrystalMetalCapSMD:
 
         def make_radial_controls(r, t, n): # pylint: disable=invalid-name
             linear_group = make_controls(r, n)
+            # yapf: disable
             linear_group[n + 1][bezier.TENSION][n +  9] = np.array([ -t, 0.0, 0.0])
             linear_group[n + 2][bezier.TENSION][n + 10] = np.array([ -t, 0.0, 0.0])
             linear_group[n + 3][bezier.TENSION][n + 11] = np.array([0.0,   t, 0.0])
@@ -246,6 +247,7 @@ class CrystalMetalCapSMD:
             linear_group[n + 6][bezier.TENSION][n + 14] = np.array([  t, 0.0, 0.0])
             linear_group[n + 7][bezier.TENSION][n + 15] = np.array([0.0,  -t, 0.0])
             linear_group[n + 0][bezier.TENSION][n +  8] = np.array([0.0,  -t, 0.0])
+            # yapf: enable
             return linear_group
 
         vertices = []
@@ -333,7 +335,7 @@ class CrystalMetalCapSMD:
                     bot_n + i * 8 + (j + 1) % 8,
                     bot_n + i * 8 + j
                 ] for j in range(0, 8)
-            ]
+            ] # yapf: disable
 
             if i < 3:
                 if i == 0:
@@ -358,7 +360,7 @@ class CrystalMetalCapSMD:
                 top_n - 2 - i * 2,
                 top_n - 1 - ((i + 1) % 4) * 2,
                 len(vertices) - 1 - (i + 1) % 4
-            ])
+            ]) # yapf: disable
         lid_faces.append(list(range(len(vertices) - 1, top_n - 1, -1)))
 
         body_vertex_attributes = copy.deepcopy(vertex_attributes)
@@ -527,4 +529,4 @@ types = [
     CrystalMetalCapSMD2,
     CrystalMetalCapSMD4,
     CrystalTH
-]
+] # yapf: disable

@@ -13,9 +13,11 @@ from wrlconv import model
 
 
 class QFN:
+    # yapf: disable
     BODY_CHAMFER = primitives.hmils(0.05)
     MARK_RADIUS  = primitives.hmils(0.5)
     EPSILON      = 1e-3
+    # yapf: enable
 
     def __init__(self, material='QFN'):
         self.material = material
@@ -30,11 +32,11 @@ class QFN:
             detach_regions.append((
                 (x_pos - pin_width / 2.0 - QFN.EPSILON,              0.0, -size[2]),
                 (x_pos + pin_width / 2.0 + QFN.EPSILON,  y_pos + band[1],      0.0)
-            ))
+            )) # yapf: disable
             detach_regions.append((
                 (x_pos - pin_width / 2.0 - QFN.EPSILON, -y_pos - band[1], -size[2]),
                 (x_pos + pin_width / 2.0 + QFN.EPSILON,              0.0,      0.0)
-            ))
+            )) # yapf: disable
         for i in range(count[1]):
             x_pos = size[0] / 2.0
             y_pos = i * pin_pitch - first_pin_offset[1]
@@ -42,11 +44,11 @@ class QFN:
             detach_regions.append((
                 (             0.0, y_pos - pin_width / 2.0 - QFN.EPSILON, -size[2]),
                 ( x_pos + band[0], y_pos + pin_width / 2.0 + QFN.EPSILON,      0.0)
-            ))
+            )) # yapf: disable
             detach_regions.append((
                 (-x_pos - band[0], y_pos - pin_width / 2.0 - QFN.EPSILON, -size[2]),
                 (             0.0, y_pos + pin_width / 2.0 + QFN.EPSILON,      0.0)
-            ))
+            )) # yapf: disable
         return mesh.detach_faces(detach_regions)
 
     @staticmethod
@@ -59,7 +61,7 @@ class QFN:
             ((-x_pos,  y_pos, -size[2]), (-x_pos,  y_pos, 0.0), 1),
             ((-x_pos, -y_pos, -size[2]), (-x_pos, -y_pos, 0.0), 1),
             (( x_pos, -y_pos, -size[2]), ( x_pos, -y_pos, 0.0), 1)
-        ]
+        ] # yapf: disable
 
         if count[1] == 0:
             pin_border_x = size[0] / 2.0 - chamfer * 2.0
@@ -72,11 +74,7 @@ class QFN:
             pin_border_y = size[1] / 2.0 - pin_length
 
         transform = model.Transform()
-        transform.scale(np.array([
-            pin_border_x / x_pos,
-            pin_border_y / y_pos,
-            1.0
-        ]))
+        transform.scale(np.array([pin_border_x / x_pos, pin_border_y / y_pos, 1.0]))
 
         result = model.AttributedMesh(name='Body', regions=regions)
         result.append(mesh)
@@ -91,7 +89,7 @@ class QFN:
         body_region = (
             (-body_region_corner[0], -body_region_corner[1], -body_size[2]),
             ( body_region_corner[0],  body_region_corner[1],           0.0)
-        )
+        ) # yapf: disable
         body_vertices = mesh.find_vertices([body_region])
         body_indices = primitives.sort_vertices_by_angle(body_vertices, center, normal)
         body_slice = [mesh.geo_vertices[number] for number, _ in body_indices]
@@ -107,7 +105,7 @@ class QFN:
         body_region = (
             (-body_region_corner[0], -body_region_corner[1], -body_size[2]),
             ( body_region_corner[0],  body_region_corner[1],           0.0)
-        )
+        ) # yapf: disable
         body_vertices = mesh.find_vertices([body_region])
         body_indices = primitives.sort_vertices_by_angle(body_vertices, center, normal)
         body_slice = [mesh.geo_vertices[number] for number, _ in body_indices]
@@ -119,7 +117,7 @@ class QFN:
             np.array([-heatsink_top_corner[0],  heatsink_top_corner[1], -body_size[2] / 2.0]),
             np.array([-heatsink_top_corner[0], -heatsink_top_corner[1], -body_size[2] / 2.0]),
             np.array([ heatsink_top_corner[0], -heatsink_top_corner[1], -body_size[2] / 2.0])
-        ]
+        ] # yapf: disable
         heatsink_patch = bezier.default_face_functor(
             heatsink_corners, tuple([(None, None)] * 4), line_resolution, False
         )
@@ -130,7 +128,7 @@ class QFN:
         heatsink_region = (
             (-heatsink_region_corner[0], -heatsink_region_corner[1], -body_size[2]),
             ( heatsink_region_corner[0],  heatsink_region_corner[1],           0.0)
-        )
+        ) # yapf: disable
         heatsink_vertices = heatsink_part.find_vertices([heatsink_region], include=False)
         heatsink_indices = primitives.sort_vertices_by_angle(heatsink_vertices, center, normal)
         heatsink_slice = [heatsink_vertices[number] for number, _ in heatsink_indices]
@@ -164,7 +162,7 @@ class QFN:
                 (x_pos - band[0], y_pos - band[1] * 3.0,    -size[2]),
                 (x_pos + band[0], y_pos + band[1],       QFN.EPSILON),
                 counter
-            ))
+            )) # yapf: disable
             transforms[counter] = transform
             counter += 1
 
@@ -172,7 +170,7 @@ class QFN:
                 (x_pos - band[0], -y_pos - band[1],          -size[2]),
                 (x_pos + band[0], -y_pos + band[1] * 3.0, QFN.EPSILON),
                 counter
-            ))
+            )) # yapf: disable
             transforms[counter] = transform
             counter += 1
 
@@ -186,12 +184,12 @@ class QFN:
             (x_vertex_offset - band[0],  size[1] / 2.0 - band[1],    -size[2]),
             (x_vertex_offset + band[0],  size[1] / 2.0 + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         regions.append((
             (x_vertex_offset - band[0], -size[1] / 2.0 - band[1],    -size[2]),
             (x_vertex_offset + band[0], -size[1] / 2.0 + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         transform = model.Transform()
         transform.translate(np.array([x_pin_delta, 0.0, 0.0]))
         transforms[counter] = transform
@@ -201,12 +199,12 @@ class QFN:
             (-x_vertex_offset - band[0],  size[1] / 2.0 - band[1],    -size[2]),
             (-x_vertex_offset + band[0],  size[1] / 2.0 + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         regions.append((
             (-x_vertex_offset - band[0], -size[1] / 2.0 - band[1],    -size[2]),
             (-x_vertex_offset + band[0], -size[1] / 2.0 + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         transform = model.Transform()
         transform.translate(np.array([-x_pin_delta, 0.0, 0.0]))
         transforms[counter] = transform
@@ -229,7 +227,7 @@ class QFN:
                 (x_pos - band[0] * 3.0, y_pos - band[1],    -size[2]),
                 (x_pos + band[0],       y_pos + band[1], QFN.EPSILON),
                 counter
-            ))
+            )) # yapf: disable
             transforms[counter] = transform
             counter += 1
 
@@ -237,7 +235,7 @@ class QFN:
                 (-x_pos - band[0],       y_pos - band[1],    -size[2]),
                 (-x_pos + band[0] * 3.0, y_pos + band[1], QFN.EPSILON),
                 counter
-            ))
+            )) # yapf: disable
             transforms[counter] = transform
             counter += 1
 
@@ -251,12 +249,12 @@ class QFN:
             ( size[0] / 2.0 - band[0], y_vertex_offset - band[1],    -size[2]),
             ( size[0] / 2.0 + band[0], y_vertex_offset + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         regions.append((
             (-size[0] / 2.0 - band[0], y_vertex_offset - band[1],    -size[2]),
             (-size[0] / 2.0 + band[0], y_vertex_offset + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         transform = model.Transform()
         transform.translate(np.array([0.0, y_pin_delta, 0.0]))
         transforms[counter] = transform
@@ -266,12 +264,12 @@ class QFN:
             ( size[0] / 2.0 - band[0], -y_vertex_offset - band[1],    -size[2]),
             ( size[0] / 2.0 + band[0], -y_vertex_offset + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         regions.append((
             (-size[0] / 2.0 - band[0], -y_vertex_offset - band[1],    -size[2]),
             (-size[0] / 2.0 + band[0], -y_vertex_offset + band[1], QFN.EPSILON),
             counter
-        ))
+        )) # yapf: disable
         transform = model.Transform()
         transform.translate(np.array([0.0, -y_pin_delta, 0.0]))
         transforms[counter] = transform
@@ -307,7 +305,7 @@ class QFN:
                 ( size[0] / 2.0 - band[0] * 3.0,  first_pin_ext_edge[1] + QFN.EPSILON,      0.0),
                 5
             )
-        ]
+        ] # yapf: disable
         inner_transform_2 = model.Transform()
         inner_transform_2.translate(np.array([0.0, pin_length - band[1] * 2.0 - chamfer, 0.0]))
         inner_transform_3 = model.Transform()
@@ -325,7 +323,7 @@ class QFN:
             3: inner_transform_3,
             4: inner_transform_4,
             5: inner_transform_5
-        })
+        }) # yapf: disable
         return result
 
     @staticmethod
@@ -333,7 +331,7 @@ class QFN:
         center_region_bottom = (
             (-size[0] / 2.0 + band[0], -size[1] / 2.0 + band[1], -size[2]),
             ( size[0] / 2.0 - band[0],  size[1] / 2.0 - band[1], 0.0)
-        )
+        ) # yapf: disable
         mesh.detach_faces([center_region_bottom])
 
     @staticmethod
@@ -348,7 +346,7 @@ class QFN:
             plane_size[0] / body_resolution[0] / 2.0,
             plane_size[1] / body_resolution[1] / 2.0,
             size[2] / 4.0
-        ])
+        ]) # yapf: disable
 
         box_meshes = primitives.make_box_with_mark(
             size=size,
@@ -420,7 +418,7 @@ class QFN:
 
         try:
             mark_dot = primitives.hmils(descriptor['mark']['dot'])
-        except:
+        except KeyError:
             mark_dot = True
 
         if mark_dot:
@@ -507,4 +505,4 @@ types = [
     DFN,
     LGA,
     QFN
-]
+] # yapf: disable

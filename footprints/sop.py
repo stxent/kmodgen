@@ -70,7 +70,7 @@ class SOP(exporter.Footprint):
         dot_mark_position = np.array([
             -(first_pin_offset + self.side_pad_size[0] / 2.0 + self.gap + self.thickness),
             (self.body_size[1] + self.pad_size[1]) / 2.0 + self.margin
-        ])
+        ]) # yapf: disable
         silkscreen.append(
             exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
         )
@@ -95,13 +95,13 @@ class SOP(exporter.Footprint):
                     str(i + 1), self.pad(i, self.rows),
                     np.array([x_offset, y_offset])
                 )
-            )
+            ) # yapf: disable
             pads.append(
                 exporter.SmdPad(
                     str(i + 1 + self.rows), self.pad(i, self.rows),
                     np.array([-x_offset, -y_offset])
                 )
-            )
+            ) # yapf: disable
 
         # Central pad
         if self.heatsink_size is not None:

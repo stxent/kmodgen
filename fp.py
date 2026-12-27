@@ -19,9 +19,11 @@ from footprints import *
 
 
 class Generator:
+    # yapf: disable
     FORMAT_LEGACY             = 0
     FORMAT_SEXPRESSION_LEGACY = 1
     FORMAT_SEXPRESSION        = 2
+    # yapf: enable
 
     def __init__(self, library_name=None, library_path=None, output_format=FORMAT_SEXPRESSION,
                  use_vrml=True):

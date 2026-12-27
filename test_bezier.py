@@ -70,15 +70,15 @@ class TestBezierObject:
             np.array([  x,  -y,  -z]),
             np.array([ -x,  -y,  -z]),
             np.array([ -x,   y,  -z])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
             8: {bezier.INVERSION: True}
-        }
+        } # yapf: disable
         edge_attributes = {
             (1, 8): {bezier.INVERSION: True},
             (7, 8): {bezier.INVERSION: True},
             (8, 9): {bezier.INVERSION: True}
-        }
+        } # yapf: disable
         faces = [
             [5, 0, 7, 13], [6, 10, 13, 7], [11, 9, 2, 3], [10, 6, 9, 11],
             # Top
@@ -91,7 +91,7 @@ class TestBezierObject:
             # Sides
             [1, 8, 7, 0], [2, 9, 8, 1],
             [4, 5, 13, 12], [3, 4, 12, 11]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -129,7 +129,7 @@ class TestBezierObject:
             np.array([  x,  -y,  -z]),
             np.array([ -x,  -y,  -z]),
             np.array([ -x,   y,  -z])
-        ]
+        ] # yapf: disable
         faces = [
             # Top
             [3, 2, 1, 0],
@@ -138,7 +138,7 @@ class TestBezierObject:
             # Sides
             [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7],
             [4, 5, 9, 8], [5, 6, 10, 9], [6, 7, 11, 10], [7, 4, 8, 11]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -173,7 +173,7 @@ class TestBezierObject:
             np.array([  x,  -y,  -z]),
             np.array([ -x,  -y,  -z]),
             np.array([ -x,   y,  -z])
-        ]
+        ] # yapf: disable
         faces = [
             # Top
             [3, 2, 1, 0],
@@ -185,7 +185,7 @@ class TestBezierObject:
             [6, 9, 5, 4],
             [7, 4, 0, 1], [7, 6, 4],
             [2, 3, 5, 8], [5, 9, 8]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -218,7 +218,7 @@ class TestBezierObject:
             np.array([  x, -y, -z]),
             np.array([ -x, -y, -z]),
             np.array([ -x,  y, -z])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
             0: {bezier.CHAMFER: r},
             1: {bezier.CHAMFER: r},
@@ -228,7 +228,7 @@ class TestBezierObject:
             5: {bezier.CHAMFER: {6: r, 4: r}},
             6: {bezier.CHAMFER: {7: r, 5: r}},
             7: {bezier.CHAMFER: {4: r, 6: r}}
-        }
+        } # yapf: disable
         faces = [
             # Top
             [3, 2, 1, 0],
@@ -236,7 +236,7 @@ class TestBezierObject:
             [4, 5, 6, 7],
             # Sides
             [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -267,7 +267,7 @@ class TestBezierObject:
             np.array([  x, -y, -z]),
             np.array([ -x, -y, -z]),
             np.array([ -x,  y, -z])
-        ]
+        ] # yapf: disable
         faces = [
             # Top
             [3, 2, 1, 0],
@@ -275,7 +275,7 @@ class TestBezierObject:
             [4, 5, 6, 7],
             # Sides
             [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -311,22 +311,22 @@ class TestBezierObject:
             np.array([  x, -y,  -z]),
             np.array([ -x, -y,  -z]),
             np.array([ -x,  y,  -z])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
-            8: {bezier.DISCARD: True},
-            9: {bezier.DISCARD: True},
+            8:  {bezier.DISCARD: True},
+            9:  {bezier.DISCARD: True},
             10: {bezier.DISCARD: True},
             11: {bezier.DISCARD: True}
-        }
+        } # yapf: disable
         faces = [
             # Top
             [0, 1, 2, 3],
             # Sides
             [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]
-        ]
+        ] # yapf: disable
         face_attributes = {
             (0, 1, 2, 3): {bezier.INVERSION: True}
-        }
+        } # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -353,10 +353,10 @@ class TestBezierObject:
             np.array([math.cos(a0) * r, math.sin(a0) * r, 0.0]),
             np.array([math.cos(a1) * r, math.sin(a1) * r, 0.0]),
             np.array([math.cos(a2) * r, math.sin(a2) * r, 0.0])
-        ]
+        ] # yapf: disable
         faces = [
             [0, 1, 2], [0, 2, 3], [0, 3, 1], [3, 2, 1]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -382,10 +382,10 @@ class TestBezierObject:
             np.array([0.0,   r, 0.0]),
             np.array([ -r, 0.0, 0.0]),
             np.array([0.0,  -r, 0.0])
-        ]
+        ] # yapf: disable
         faces = [
             [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [4, 3, 2, 1]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -411,16 +411,16 @@ class TestBezierObject:
             np.array([0.0,   r, 0.0]),
             np.array([ -r, 0.0, 0.0]),
             np.array([0.0,  -r, 0.0])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
             0: {bezier.HIDDEN: True}
-        }
+        } # yapf: disable
         faces = [
             [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [4, 3, 2, 1]
-        ]
+        ] # yapf: disable
         face_attributes = {
             (4, 3, 2, 1): {bezier.HIDDEN: True}
-        }
+        } # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -521,7 +521,7 @@ class TestBezierObjectCurves:
             np.array([       -x,  y, -z * 0.5]),
             np.array([       -x, -y, -z * 0.5]),
             np.array([       -x, -y,       -z])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
             4:  {bezier.TENSION: { 8: np.array([  0.0, 0.0, -outer])}},
             5:  {bezier.TENSION: { 9: np.array([  0.0, 0.0, -inner])}},
@@ -531,13 +531,13 @@ class TestBezierObjectCurves:
             9:  {bezier.TENSION: { 5: np.array([inner, 0.0,    0.0])}},
             10: {bezier.TENSION: { 6: np.array([inner, 0.0,    0.0])}},
             11: {bezier.TENSION: { 7: np.array([outer, 0.0,    0.0])}}
-        }
+        } # yapf: disable
         edge_attributes = {
             (4, 8):  {bezier.RESOLUTION: 10},
             (5, 9):  {bezier.RESOLUTION: 10},
             (6, 10): {bezier.RESOLUTION: 10},
             (7, 11): {bezier.RESOLUTION: 10}
-        }
+        } # yapf: disable
         faces = [
             # Top
             [0, 1, 2, 3],
@@ -547,7 +547,7 @@ class TestBezierObjectCurves:
             [4, 5, 1, 0], [5, 6, 2, 1], [6, 7, 3, 2], [7, 4, 0, 3],
             [8, 9, 5, 4], [9, 10, 6, 5], [10, 11, 7, 6], [11, 8, 4, 7],
             [12, 13, 9, 8], [13, 14, 10, 9], [14, 15, 11, 10], [15, 12, 8, 11]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -585,25 +585,25 @@ class TestBezierObjectCurves:
             np.array([0.0,   r, -z]),
             np.array([ -r, 0.0, -z]),
             np.array([0.0,  -r, -z])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
             # Top
-            1:  {bezier.TENSION: {2: np.array([0.0,   t, 0.0]), 4: np.array([0.0,  -t, 0.0])}},
-            2:  {bezier.TENSION: {3: np.array([ -t, 0.0, 0.0]), 1: np.array([  t, 0.0, 0.0])}},
-            3:  {bezier.TENSION: {4: np.array([0.0,  -t, 0.0]), 2: np.array([0.0,   t, 0.0])}},
-            4:  {bezier.TENSION: {1: np.array([  t, 0.0, 0.0]), 3: np.array([ -t, 0.0, 0.0])}},
+            1: {bezier.TENSION: {2: np.array([0.0,   t, 0.0]), 4: np.array([0.0,  -t, 0.0])}},
+            2: {bezier.TENSION: {3: np.array([ -t, 0.0, 0.0]), 1: np.array([  t, 0.0, 0.0])}},
+            3: {bezier.TENSION: {4: np.array([0.0,  -t, 0.0]), 2: np.array([0.0,   t, 0.0])}},
+            4: {bezier.TENSION: {1: np.array([  t, 0.0, 0.0]), 3: np.array([ -t, 0.0, 0.0])}},
             # Bottom
-            6:  {bezier.TENSION: {7: np.array([0.0,   t, 0.0]), 9: np.array([0.0,  -t, 0.0])}},
-            7:  {bezier.TENSION: {8: np.array([ -t, 0.0, 0.0]), 6: np.array([  t, 0.0, 0.0])}},
-            8:  {bezier.TENSION: {9: np.array([0.0,  -t, 0.0]), 7: np.array([0.0,   t, 0.0])}},
-            9:  {bezier.TENSION: {6: np.array([  t, 0.0, 0.0]), 8: np.array([ -t, 0.0, 0.0])}}
-        }
+            6: {bezier.TENSION: {7: np.array([0.0,   t, 0.0]), 9: np.array([0.0,  -t, 0.0])}},
+            7: {bezier.TENSION: {8: np.array([ -t, 0.0, 0.0]), 6: np.array([  t, 0.0, 0.0])}},
+            8: {bezier.TENSION: {9: np.array([0.0,  -t, 0.0]), 7: np.array([0.0,   t, 0.0])}},
+            9: {bezier.TENSION: {6: np.array([  t, 0.0, 0.0]), 8: np.array([ -t, 0.0, 0.0])}}
+        } # yapf: disable
         edge_attributes = {
-            (1, 6):  {bezier.RESOLUTION: 1},
-            (2, 7):  {bezier.RESOLUTION: 1},
-            (3, 8):  {bezier.RESOLUTION: 1},
-            (4, 9):  {bezier.RESOLUTION: 1}
-        }
+            (1, 6): {bezier.RESOLUTION: 1},
+            (2, 7): {bezier.RESOLUTION: 1},
+            (3, 8): {bezier.RESOLUTION: 1},
+            (4, 9): {bezier.RESOLUTION: 1}
+        } # yapf: disable
         faces = [
             # Top
             [(1, 0), (2, 0), (3, 0), (4, 0)],
@@ -611,7 +611,7 @@ class TestBezierObjectCurves:
             [(9, 5), (8, 5), (7, 5), (6, 5)],
             # Sides
             [6, 7, 2, 1], [7, 8, 3, 2], [8, 9, 4, 3], [9, 6, 1, 4]
-        ]
+        ] # yapf: disable
 
         mesh_object = bezier.BezierObject(
             vertices=vertices,
@@ -630,13 +630,14 @@ class TestBezierObjectCurves:
 
     @staticmethod
     def make_bezier_dumbbell(arc_resolution, edge_resolution, line_resolution):
+
         def make_vertex_group(x, y, z): # pylint: disable=invalid-name
             return [
                 np.array([x, 0.0,   z]),
                 np.array([x,   y, 0.0]),
                 np.array([x, 0.0,  -z]),
                 np.array([x,  -y, 0.0])
-            ]
+            ] # yapf: disable
 
         def make_control_group(y, z, n): # pylint: disable=invalid-name
             w = curves.calc_bezier_weight(angle=math.pi / 2.0)
@@ -657,7 +658,7 @@ class TestBezierObjectCurves:
                     n + 2: np.array([0.0,    0.0, -w * z]),
                     n + 0: np.array([0.0,    0.0,  w * z])
                 }}
-            }
+            } # yapf: disable
 
         x, y, z = 3.0, 2.0, 2.0 # pylint: disable=invalid-name
         y_in, z_in = y * 0.5, z * 0.5
@@ -699,7 +700,7 @@ class TestBezierObjectCurves:
                 [i * 4 + 1, i * 4 + 2, (i + 1) * 4 + 2, (i + 1) * 4 + 1],
                 [i * 4 + 2, i * 4 + 3, (i + 1) * 4 + 3, (i + 1) * 4 + 2],
                 [i * 4 + 3, i * 4 + 0, (i + 1) * 4 + 0, (i + 1) * 4 + 3]
-            ])
+            ]) # yapf: disable
         start, center = 3, len(vertices) - 2
         faces.append([(start - i, center) for i in range(4)])
         start, center = len(vertices) - 6, len(vertices) - 1
@@ -752,13 +753,13 @@ class TestBezierSurfaces:
             np.array([ x, -y, 0.0]),
             np.array([-x, -y, 0.0]),
             np.array([-x,  y, 0.0])
-        )
+        ) # yapf: disable
         controls = (
             (np.array([-wx, 0.0, 0.0]), np.array([0.0, -wy, 0.0])),
             (np.array([0.0,  wy, 0.0]), np.array([-wx, 0.0, 0.0])),
             (np.array([ wx, 0.0, 0.0]), np.array([0.0,  wy, 0.0])),
             (np.array([0.0, -wy, 0.0]), np.array([ wx, 0.0, 0.0]))
-        )
+        ) # yapf: disable
 
         lines = bezier.make_quad_lines(points, controls)
         patch = curves.BezierQuad(*lines, resolution, False)
@@ -790,10 +791,10 @@ class TestBezierDebug:
             np.array([0.0,   r, 0.0]),
             np.array([ -r, 0.0, 0.0]),
             np.array([0.0,  -r, 0.0])
-        ]
+        ] # yapf: disable
         faces = [
             [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [4, 3, 2, 1]
-        ]
+        ] # yapf: disable
 
         bezier_object = bezier.BezierObject(
             vertices=vertices,
@@ -845,22 +846,22 @@ class TestBezierDebug:
             np.array([0.0,   r, 0.0]),
             np.array([ -r, 0.0, 0.0]),
             np.array([0.0,  -r, 0.0])
-        ]
+        ] # yapf: disable
         vertex_attributes = {
             1: {bezier.TENSION: {4: np.array([0.0,  -w, 0.0]), 2: np.array([0.0,   w, 0.0])}},
             2: {bezier.TENSION: {1: np.array([  w, 0.0, 0.0]), 3: np.array([ -w, 0.0, 0.0])}},
             3: {bezier.TENSION: {2: np.array([0.0,   w, 0.0]), 4: np.array([0.0,  -w, 0.0])}},
             4: {bezier.TENSION: {1: np.array([  w, 0.0, 0.0]), 3: np.array([ -w, 0.0, 0.0])}}
-        }
+        } # yapf: disable
         edges = [
             # Bottom
             [1, 2, 3, 4, 1],
             # Sides
             [0, 1], [0, 2], [0, 3], [0, 4]
-        ]
+        ] # yapf: disable
         faces = [
             [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [4, 3, 2, 1]
-        ]
+        ] # yapf: disable
 
         debug_edges = bezier.debug_edges(vertices, edges, [], vertex_attributes)
         assert len(debug_edges.geo_polygons) == 44
@@ -875,9 +876,7 @@ class TestBezierDebug:
 class TestBezierHelpers:
 
     def test_shortest_path(self, tmp_path):
-        packed_edges = [
-            [0, 1, 2, 3, 0], [1, 4], [4, 5, 6, 7], [8, 9]
-        ]
+        packed_edges = [[0, 1, 2, 3, 0], [1, 4], [4, 5, 6, 7], [8, 9]]
         edges = bezier.unpack_edges(packed_edges)
         graph = bezier.make_graph(edges)
 

@@ -38,7 +38,7 @@ class ESP32(exporter.Footprint):
         dot_mark_position = np.array([
             -(self.pad_hor_offset[0] + self.pad_size[1] / 2.0 + self.gap + self.thickness),
             self.pad_hor_offset[1]
-        ])
+        ]) # yapf: disable
         silkscreen.append(
             exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
         )
@@ -63,13 +63,13 @@ class ESP32(exporter.Footprint):
                     str(i + 1), size,
                     np.array([-x_offset, y_offset_left])
                 )
-            )
+            ) # yapf: disable
             pads.append(
                 exporter.SmdPad(
                     str(self.pad_ver_count + self.pad_hor_count + i + 1), size,
                     np.array([x_offset, y_offset_right])
                 )
-            )
+            ) # yapf: disable
 
         # Signal pads, horizontal row
         for i in range(self.pad_hor_count):

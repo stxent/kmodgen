@@ -212,12 +212,12 @@ class ChipArray(exporter.Footprint):
                 exporter.SmdPad(
                     str(i + 1), self.pad_size, np.array([x_offset, y_offset])
                 )
-            )
+            ) # yapf: disable
             pads.append(
                 exporter.SmdPad(
                     str(self.count - i), self.pad_size, np.array([x_offset, -y_offset])
                 )
-            )
+            ) # yapf: disable
 
         objects.extend(pads)
         return objects
@@ -235,7 +235,7 @@ class DPAK(exporter.Footprint):
             if descriptor is None and pattern is None:
                 # Not enough information
                 raise ValueError()
-            if number is None != position is None:
+            if (number is None) ^ (position is None):
                 raise ValueError()
 
             if number is not None:
@@ -363,7 +363,7 @@ class MELF(Chip):
         descriptor['body']['size'] = np.array([
             descriptor['body']['length'],
             descriptor['body']['radius'] * 2.0
-        ])
+        ]) # yapf: disable
         super().__init__(spec, descriptor)
 
 
@@ -375,7 +375,7 @@ class SOT(exporter.Footprint):
             if descriptor is None and pattern is None:
                 # Not enough information
                 raise ValueError()
-            if number is None != position is None:
+            if (number is None) ^ (position is None):
                 raise ValueError()
 
             if number is not None:
@@ -481,7 +481,7 @@ class SOT(exporter.Footprint):
         position = np.array([
             self.pitch * (number % columns - (columns - 1) / 2.0),
             self.body_size[1] / 2.0
-        ])
+        ]) # yapf: disable
         return position * self.calc_pad_side(number)
 
     def calc_pad_side(self, number):
@@ -509,12 +509,12 @@ class SOT(exporter.Footprint):
                 dot_mark_offset = np.array([
                     0.0,
                     first_pad.size[1] / 2.0 + self.gap + self.thickness
-                ])
+                ]) # yapf: disable
             else:
                 dot_mark_offset = np.array([
                     -(first_pad.size[0] / 2.0 + self.gap + self.thickness),
                     0.0
-                ])
+                ]) # yapf: disable
 
             silkscreen.append(
                 exporter.Circle(
@@ -616,4 +616,4 @@ types = [
     MELF,
     SOD,
     SOT
-]
+] # yapf: disable

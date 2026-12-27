@@ -65,7 +65,7 @@ class QFP(exporter.Footprint):
         dot_mark_position = np.array([
             -(first_pin_offset[0] + self.side_pad_size[0] / 2.0 + self.gap + self.thickness),
             (self.body_size[1] + self.pad_size[1]) / 2.0 + self.margin
-        ])
+        ]) # yapf: disable
         silkscreen.append(
             exporter.Circle(dot_mark_position, self.thickness / 2.0, self.thickness, True)
         )
@@ -91,13 +91,13 @@ class QFP(exporter.Footprint):
                     str(1 + i), pad(i),
                     np.array([x_offset, y_offset])
                 )
-            )
+            ) # yapf: disable
             pads.append(
                 exporter.SmdPad(
                     str(1 + i + self.count[0] + self.count[1]), pad(i),
                     np.array([-x_offset, -y_offset])
                 )
-            )
+            ) # yapf: disable
 
         # Vertical pads
         x_offset = (self.body_size[0] + self.pad_size[1]) / 2.0 + self.margin

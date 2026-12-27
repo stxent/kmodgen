@@ -197,7 +197,7 @@ class BoxHeader:
         regions = [
             ((0.7, 3.0, 4.0), (-2.5, -3.0, -0.5), 1),
             ((6.5, 3.0, 4.0), ( 4.5, -3.0, -0.5), 2)
-        ]
+        ] # yapf: disable
 
         bh_attributed_body = model.AttributedMesh(name='PatBHAttributed', regions=regions)
         bh_attributed_body.append(bh_body)
@@ -216,4 +216,4 @@ types = [
     BoxHeader,
     Jumper,
     PinHeader
-]
+] # yapf: disable

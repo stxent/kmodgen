@@ -58,12 +58,12 @@ class RadialCapacitor:
                 math.cos(direction),
                 math.sin(direction),
                 0.0
-            ])
+            ]) # yapf: disable
             normal = np.array([
                 math.cos(direction + math.pi / 2.0),
                 math.sin(direction + math.pi / 2.0),
                 0.0
-            ])
+            ]) # yapf: disable
             points = [
                 center + vector * cap_radius + normal * section_width / 2.0,
                 center + vector * cap_radius + normal * section_width / 4.0
@@ -71,7 +71,7 @@ class RadialCapacitor:
                 center + vector * cap_radius - normal * section_width / 4.0
                     + np.array([0.0, 0.0, -depth]),
                 center + vector * cap_radius - normal * section_width / 2.0
-            ]
+            ] # yapf: disable
             outer_points.append(points)
             points = [
                 center + vector * body_radius + normal * section_width / 2.0,
@@ -80,7 +80,7 @@ class RadialCapacitor:
                 center + vector * body_radius - normal * section_width / 4.0
                     + np.array([0.0, 0.0, -depth]),
                 center + vector * body_radius - normal * section_width / 2.0
-            ]
+            ] # yapf: disable
             body_points.append(points)
 
         edge_points = []
@@ -95,9 +95,17 @@ class RadialCapacitor:
                 2.0 * math.pi / float(sections) * (float(i) - 0.5) + math.pi / 2.0
             )
             normals = (
-                np.array([math.cos(normal_angles[0]), math.sin(normal_angles[0]), 0.0]),
-                np.array([math.cos(normal_angles[1]), math.sin(normal_angles[1]), 0.0])
-            )
+                np.array([
+                    math.cos(normal_angles[0]),
+                    math.sin(normal_angles[0]),
+                    0.0
+                ]),
+                np.array([
+                    math.cos(normal_angles[1]),
+                    math.sin(normal_angles[1]),
+                    0.0
+                ])
+            ) # yapf: disable
 
             points = [v for v in vertices if belongs(angle(v), inner[0], inner[1])]
 
@@ -158,20 +166,20 @@ class RadialCapacitor:
                 first_circle_point_func(i),
                 outer_point_func(i, 2),
                 outer_point_func(i, 1)
-            ])
+            ]) # yapf: disable
             # Ramp polygons
             geo_polygons.append([
                 second_circle_point_func(i + 1),
                 first_circle_point_func(i + 1),
                 outer_point_func(i, 1),
                 outer_point_func(i, 0)
-            ])
+            ]) # yapf: disable
             geo_polygons.append([
                 first_circle_point_func(i),
                 second_circle_point_func(i),
                 outer_point_func(i, 3),
                 outer_point_func(i, 2)
-            ])
+            ]) # yapf: disable
             # Arc polygons
             geo_polygons.append([second_circle_point_func(i)] + edge_indices(i))
             # Partially visible polygons
@@ -180,25 +188,25 @@ class RadialCapacitor:
                 outer_point_func(i, 1),
                 body_point_func(i, 1),
                 body_point_func(i, 0)
-            ])
+            ]) # yapf: disable
             geo_polygons.append([
                 outer_point_func(i, 2),
                 outer_point_func(i, 3),
                 body_point_func(i, 3),
                 body_point_func(i, 2)
-            ])
+            ]) # yapf: disable
             geo_polygons.append([
                 outer_point_func(i, 1),
                 outer_point_func(i, 2),
                 body_point_func(i, 2),
                 body_point_func(i, 1)
-            ])
+            ]) # yapf: disable
             geo_polygons.append([
                 body_point_func(i, 0),
                 body_point_func(i, 1),
                 body_point_func(i, 2),
                 body_point_func(i, 3)
-            ])
+            ]) # yapf: disable
 
         # Generate object
         mesh = model.Mesh()
@@ -228,21 +236,21 @@ class RadialCapacitor:
                         (cap_radius, 0.0, chamfer),
                         1
                     )
-                )
+                ) # yapf: disable
                 curve.append(
                     curves.Line(
                         (cap_radius, 0.0, chamfer),
                         (cap_radius + chamfer, 0.0, 0.0),
                         1
                     )
-                )
+                ) # yapf: disable
                 curve.append(
                     curves.Line(
                         (cap_radius + chamfer, 0.0, 0.0),
                         (radius - curvature, 0.0, 0.0),
                         1
                     )
-                )
+                ) # yapf: disable
             else:
                 curve.append(
                     curves.Line(
@@ -250,7 +258,7 @@ class RadialCapacitor:
                         (radius - curvature, 0.0, 0.0),
                         1
                     )
-                )
+                ) # yapf: disable
 
         # Plastic
         curve.append(
@@ -261,14 +269,14 @@ class RadialCapacitor:
                 (0.0, 0.0, -curvature * weight),
                 edge_details
             )
-        )
+        ) # yapf: disable
         curve.append(
             curves.Line(
                 (radius, 0.0, curvature),
                 (radius, 0.0, band_offset - curvature * 2.0),
                 1
             )
-        )
+        ) # yapf: disable
         curve.append(
             curves.Bezier(
                 (radius, 0.0, band_offset - curvature * 2.0),
@@ -277,7 +285,7 @@ class RadialCapacitor:
                 (0.0, 0.0, -curvature),
                 band_details
             )
-        )
+        ) # yapf: disable
         curve.append(
             curves.Bezier(
                 (radius - curvature, 0.0, band_offset),
@@ -286,14 +294,14 @@ class RadialCapacitor:
                 (0.0, 0.0, -curvature),
                 band_details
             )
-        )
+        ) # yapf: disable
         curve.append(
             curves.Line(
                 (radius, 0.0, band_offset + curvature * 2.0),
                 (radius, 0.0, height - curvature),
                 1
             )
-        )
+        ) # yapf: disable
         curve.append(
             curves.Bezier(
                 (radius, 0.0, height - curvature),
@@ -302,7 +310,7 @@ class RadialCapacitor:
                 (curvature * weight, 0.0, 0.0),
                 edge_details
             )
-        )
+        ) # yapf: disable
 
         # Top cap
         if cap_radius is not None:
@@ -449,7 +457,7 @@ class RadialCapacitor:
             primitives.hmils(descriptor['caps']['chamfer']),
             body_details,
             body_details + 1
-        )
+        ) # yapf: disable
 
         body_mesh = RadialCapacitor.build_capacitor_body(
             body_curve,
@@ -460,10 +468,10 @@ class RadialCapacitor:
             cap_sections,
             primitives.hmils(descriptor['caps']['diameter']) / 2.0,
             primitives.hmils(descriptor['caps']['diameter']
-                             + descriptor['body']['curvature']) / 2.0,
+                + descriptor['body']['curvature']) / 2.0,
             primitives.hmils(descriptor['body']['curvature']),
             primitives.hmils(descriptor['body']['curvature']) / 2.0
-        )
+        ) # yapf: disable
         meshes.extend(body_mesh)
 
         pin_curve = RadialCapacitor.build_pin_curve(
@@ -471,7 +479,7 @@ class RadialCapacitor:
             primitives.hmils(descriptor['pins']['height']),
             primitives.hmils(descriptor['pins']['curvature']),
             resolutions['edge']
-        )
+        ) # yapf: disable
 
         pin_mesh = RadialCapacitor.build_capacitor_pin(pin_curve, pin_edges)
         pin_mesh.ident = title + 'Pin'

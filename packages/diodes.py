@@ -30,7 +30,7 @@ class MELF:
                 np.array([x,   r, 0.0]),
                 np.array([x, 0.0,  -r]),
                 np.array([x,  -r, 0.0])
-            ]
+            ] # yapf: disable
 
         def make_group(n, r, chamfer, _, resolution): # pylint: disable=invalid-name
             w = curves.calc_bezier_weight(angle=math.pi / 2.0)
@@ -51,7 +51,7 @@ class MELF:
                     n + 2: np.array([0.0,    0.0, -w * r]),
                     n + 0: np.array([0.0,    0.0,  w * r])
                 }}
-            }
+            } # yapf: disable
 
         def make_a_group(n, r, chamfer, tension, resolution): # pylint: disable=invalid-name
             linear_group = make_group(n, r, chamfer, tension, resolution)
@@ -64,10 +64,13 @@ class MELF:
             linear_group = make_group(n, r, chamfer, tension, resolution)
             offset = list(range(n + 4, n + 8)) if tension > 0.0 else list(range(n - 4, n))
             tension = abs(tension)
+
+            # yapf: disable
             linear_group[n + 0][bezier.TENSION][offset[0]] = np.array([0.0,      0.0,  tension])
             linear_group[n + 1][bezier.TENSION][offset[1]] = np.array([0.0,  tension,      0.0])
             linear_group[n + 2][bezier.TENSION][offset[2]] = np.array([0.0,      0.0, -tension])
             linear_group[n + 3][bezier.TENSION][offset[3]] = np.array([0.0, -tension,      0.0])
+            # yapf: enable
             return linear_group
 
         r_contact = contact_radius
@@ -86,7 +89,7 @@ class MELF:
             (  x_contact_in,  r_contact, contact_chamfer,           0.0, details,   make_group),
             (    x_body_out, r_body_out, contact_chamfer,  body_tension, details, make_r_group),
             (     x_body_in,  r_body_in, contact_chamfer,  body_tension, details, make_a_group)
-        ]
+        ] # yapf: disable
 
         if band_length is not None:
             r_band = body_radius
@@ -97,7 +100,7 @@ class MELF:
             slices += [
                 (x_band_out, r_band, 0.0, 0.0, 1, make_group),
                 ( x_band_in, r_band, 0.0, 0.0, 1, make_group)
-            ]
+            ] # yapf: disable
         else:
             inverted_slices = (2, 5)
 
@@ -106,15 +109,17 @@ class MELF:
             (   -x_body_out, r_body_out, contact_chamfer, -body_tension, details, make_r_group),
             ( -x_contact_in,  r_contact, contact_chamfer,           0.0, details,   make_group),
             (-x_contact_out,  r_contact, contact_chamfer,           0.0, details,   make_group)
-        ]
+        ] # yapf: disable
 
         vertices = []
         vertex_attributes = {}
         for entry in slices:
             vertex_attributes.update(entry[5](len(vertices), *entry[1:-1]))
             vertices += make_vertex_group(*entry[:2])
+        # yapf: disable
         vertices.append(np.array([ x_contact_out, 0.0, 0.0]))
         vertices.append(np.array([-x_contact_out, 0.0, 0.0]))
+        # yapf: enable
 
         body_vertex_attributes = copy.deepcopy(vertex_attributes)
         for i in list(range(inverted_slices[0])) + list(range(inverted_slices[1] + 1, len(slices))):

@@ -58,25 +58,25 @@ def make_quad_lines(points, controls, tensions=None):
         control_points[0][0] + control_points[0][1],
         control_points[1][0] + control_points[1][2],
         control_points[1][0]
-    )
+    ) # yapf: disable
     line_1 = (
         control_points[0][0] + control_points[0][2],
         control_points[0][0] + control_points[0][1] + control_points[0][2],
         control_points[1][0] + control_points[1][1] + control_points[1][2],
         control_points[1][0] + control_points[1][1]
-    )
+    ) # yapf: disable
     line_2 = (
         control_points[3][0] + control_points[3][1],
         control_points[3][0] + control_points[3][1] + control_points[3][2],
         control_points[2][0] + control_points[2][1] + control_points[2][2],
         control_points[2][0] + control_points[2][2]
-    )
+    ) # yapf: disable
     line_3 = (
         control_points[3][0],
         control_points[3][0] + control_points[3][2],
         control_points[2][0] + control_points[2][1],
         control_points[2][0]
-    )
+    ) # yapf: disable
     return (line_0, line_1, line_2, line_3)
 
 
@@ -94,17 +94,17 @@ def make_tri_vertices(points, controls, tensions=None):
         control_points[0][0],
         control_points[0][0] + control_points[0][2],
         control_points[0][0] + control_points[0][1]
-    )
+    ) # yapf: disable
     vertex_1 = (
         control_points[1][0],
         control_points[1][0] + control_points[1][2],
         control_points[1][0] + control_points[1][1]
-    )
+    ) # yapf: disable
     vertex_2 = (
         control_points[2][0],
         control_points[2][0] + control_points[2][2],
         control_points[2][0] + control_points[2][1]
-    )
+    ) # yapf: disable
     return (vertex_0, vertex_1, vertex_2)
 
 
@@ -289,17 +289,17 @@ class BezierObject:
                 vertices[0][0],
                 vertices[0][0] + vertices[0][2],
                 vertices[0][0] + vertices[0][1]
-            ])
+            ]) # yapf: disable
             mesh.geo_vertices.extend([
                 vertices[1][0],
                 vertices[1][0] + vertices[1][1],
                 vertices[1][0] + vertices[1][2]
-            ])
+            ]) # yapf: disable
             mesh.geo_vertices.extend([
                 vertices[2][0],
                 vertices[2][0] + vertices[2][2],
                 vertices[2][0] + vertices[2][1]
-            ])
+            ]) # yapf: disable
             mesh.geo_vertices.append(self.center)
             mesh.geo_polygons.extend([[0, 1], [1, 4], [4, 3]])
             mesh.geo_polygons.extend([[0, 2], [2, 7], [7, 6]])
@@ -411,25 +411,25 @@ class BezierObject:
                 self.beg_pos_n + self.beg_dir_n,
                 self.beg_pos_m + self.beg_dir_m,
                 self.beg_pos_m
-            )
+            ) # yapf: disable
             line3 = (
                 self.end_pos_m,
                 self.end_pos_m + self.end_dir_m,
                 self.end_pos_n + self.end_dir_n,
                 self.end_pos_n
-            )
+            ) # yapf: disable
             line1 = (
                 line0[0] + self.beg_ten_n,
                 line0[1] + beg_ten_nm,
                 line0[2] + beg_ten_mn,
                 line0[3] + self.beg_ten_m
-            )
+            ) # yapf: disable
             line2 = (
                 line3[0] + self.end_ten_m,
                 line3[1] + end_ten_mn,
                 line3[2] + end_ten_nm,
                 line3[3] + self.end_ten_n
-            )
+            ) # yapf: disable
 
             patch = curves.BezierQuad(
                 line0, line1, line2, line3, (self.edge_resolution, self.line_resolution),
@@ -452,6 +452,7 @@ class BezierObject:
             return []
 
     class JointVector:
+
         def __init__(self, position, singular, u=np.zeros(3), u_tension=np.zeros(3),
                      v=np.zeros(3), v_tension=np.zeros(3)):
             self.position = position
@@ -522,7 +523,7 @@ class BezierObject:
             debug_tension.geo_vertices.extend([
                 pos + control[0] * corner_tension[i][0],
                 pos + control[1] * corner_tension[i][1]
-            ])
+            ]) # yapf: disable
             debug_tension.geo_polygons.append([c_index + i, v_index + i * 2])
             debug_tension.geo_polygons.append([c_index + i, v_index + i * 2 + 1])
         debug_objects['tension'] = debug_tension
@@ -616,8 +617,7 @@ class BezierObject:
                 b_ortho = model.normalize(make_orthogonal(dirs[b_key], dirs[a_key]))
                 b_ortho *= chamfers[a_key]
                 ab_cross_point = curves.get_closest_point(
-                    center + b_ortho, dirs[b_key],
-                    center + a_ortho, dirs[a_key]
+                    center + b_ortho, dirs[b_key], center + a_ortho, dirs[a_key]
                 )
 
                 ab_vector = ab_cross_point - center
@@ -626,12 +626,10 @@ class BezierObject:
                     ab_cross_point = ab_vector + center
 
                 a_control_point = curves.get_closest_point(
-                    ab_cross_point, dirs[a_key],
-                    center, dirs[b_key]
+                    ab_cross_point, dirs[a_key], center, dirs[b_key]
                 )
                 b_control_point = curves.get_closest_point(
-                    ab_cross_point, dirs[b_key],
-                    center, dirs[a_key]
+                    ab_cross_point, dirs[b_key], center, dirs[a_key]
                 )
                 a_control = center - a_control_point
                 b_control = center - b_control_point
@@ -640,8 +638,9 @@ class BezierObject:
                     a_control, b_control = b_control, a_control
                 corner_control.append((a_control, b_control))
 
-                skipped_corner_map.update({i: len(corner_pos)
-                    for i in BezierObject.index_range(a_key, b_key, len(dirs))})
+                skipped_corner_map.update({
+                    i: len(corner_pos) for i in BezierObject.index_range(a_key, b_key, len(dirs))
+                }) # yapf: disable
                 corner_pos.append(((a_key, b_key, key), center + ab_vector, key is not None))
         else:
             a_key, b_key = folded_pair
@@ -966,13 +965,8 @@ class BezierObject:
             joint_resolution = self.get_vertex_resolution(number)
 
             corners, edges, patch, debug = BezierObject.process_joint(
-                self.vertices[number],
-                joint_neighbors,
-                joint_chamfers,
-                self.sharpness,
-                joint_resolution,
-                joint_inversion,
-                self.epsilon
+                self.vertices[number], joint_neighbors, joint_chamfers, self.sharpness,
+                joint_resolution, joint_inversion, self.epsilon
             )
 
             if debug is not None:
@@ -1012,10 +1006,8 @@ class BezierObject:
                         edge_b_tension = self.get_joint_neighbor_tension(end, start)
 
                         self.output_edges[key] = BezierObject.JointEdge(
-                            a, b,
-                            joint_resolution, line_resolution,
-                            edge_inversion,
-                            edge_a_tension, edge_b_tension
+                            a, b, joint_resolution, line_resolution, edge_inversion, edge_a_tension,
+                            edge_b_tension
                         )
 
         for face in self.faces:
@@ -1028,7 +1020,7 @@ class BezierObject:
                 point = None
 
                 # Indices may be tuples used as fake edge keys where first part is the real index
-                # and second part is the fake corner index
+                # and second part is the fake corner index.
                 a_key = unpack_index(a_index)
                 b_key = unpack_index(b_index)
                 c_key = unpack_index(c_index)
